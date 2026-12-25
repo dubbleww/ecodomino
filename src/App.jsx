@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Zap,
   Globe,
@@ -17,7 +17,11 @@ import {
   HelpCircle,
   TrendingUp,
   TrendingDown,
-  ShieldAlert
+  ShieldAlert,
+  Play,
+  RotateCcw,
+  Award,
+  Sparkles
 } from 'lucide-react';
 
 const STORIES = [
@@ -31,12 +35,12 @@ const STORIES = [
     source: 'EcoDomino Curated Brief',
     toggles: [
       {
-        id: 'double-demand',
+        id: 'doubleDemand',
         label: 'Data Center Load Doubles Again',
         description: 'Hyperscalers accelerate AI cluster buildouts faster than utilities can add transmission.'
       },
       {
-        id: 'clean-mandate',
+        id: 'cleanMandate',
         label: 'Strict 24/7 Clean Power Mandate',
         description: 'Regulators require new data centers to match every megawatt-hour with zero-carbon power.'
       }
@@ -100,14 +104,14 @@ const STORIES = [
       },
       {
         group: 'Nuclear & Battery Developers',
-        status: toggles.cleanMandate ? 'win' : 'win',
+        status: 'win',
         role: toggles.cleanMandate
           ? 'Command record price premiums from tech giants desperate for 24/7 carbon-free power.'
           : 'Benefit from long-term power purchase agreements backed by deep-pocketed cloud firms.'
       },
       {
         group: 'Residential Ratepayers',
-        status: toggles.doubleDemand ? 'lose' : 'lose',
+        status: 'lose',
         role: 'Absorb a share of grid expansion and wholesale capacity price spikes on monthly bills.'
       },
       {
@@ -149,12 +153,12 @@ const STORIES = [
     source: 'EcoDomino Curated Brief',
     toggles: [
       {
-        id: 'double-tariff',
+        id: 'doubleTariff',
         label: 'Double Tariffs on Imported EVs & Panels',
         description: 'Governments raise border duties steeply to shield domestic clean-tech manufacturing.'
       },
       {
-        id: 'export-ban',
+        id: 'exportBan',
         label: 'Stricter Rare Earth Export Controls',
         description: 'Major refining nations limit outbound shipments of processed lithium, graphite, and magnets.'
       }
@@ -213,20 +217,22 @@ const STORIES = [
       },
       {
         group: 'Local Battery Manufacturers',
-        status: toggles.doubleTariff ? 'win' : 'win',
+        status: 'win',
         role: toggles.doubleTariff
           ? 'Shielded from low-cost foreign imports, giving them breathing room to scale factories.'
           : 'Benefit from subsidies designed to offset higher domestic labor and energy costs.'
       },
       {
         group: 'Car Buyers & Importers',
-        status: toggles.doubleTariff ? 'lose' : 'lose',
+        status: 'lose',
         role: 'Face fewer budget-friendly EV options and higher upfront prices during the transition.'
       },
       {
         group: 'Legacy Refining Exporters',
-        status: toggles.exportBan ? 'lose' : 'lose',
-        role: 'Gain leverage short-term, but accelerate global investment in alternative chemistries and rival plants.'
+        status: toggles.exportBan ? 'lose' : 'win',
+        role: toggles.exportBan
+          ? 'Lose long-term share as restrictions push rivals to build synthetic and alternative plants.'
+          : 'Retain dominant pricing power over global battery-grade mineral shipments.'
       }
     ],
     quiz: {
@@ -260,12 +266,12 @@ const STORIES = [
     source: 'Reuters (Dec 17, 2026)',
     toggles: [
       {
-        id: 'hormuz-disruption',
+        id: 'hormuzDisruption',
         label: 'Prolonged Strait of Hormuz Disruption',
         description: 'Energy and feedstock prices surge further as Middle East shipping routes stay strained.'
       },
       {
-        id: 'rate-cut',
+        id: 'rateCut',
         label: 'Emergency Mortgage Rate Relief',
         description: 'Lower borrowing costs bring buyers back to housing starts and renovations.'
       }
@@ -409,6 +415,13 @@ const THEMES = {
   }
 };
 
+function getRank(score) {
+  if (score >= 160) return 'Policy Architect';
+  if (score >= 100) return 'Grid Whisperer';
+  if (score >= 40) return 'Systems Thinker';
+  return 'Observer';
+}
+
 export default function App() {
   const [theme, setTheme] = useState('light');
   const [storyId, setStoryId] = useState(STORIES[0].id);
@@ -420,6 +433,37 @@ export default function App() {
   const [urlInput, setUrlInput] = useState('');
   const [urlNotice, setUrlNotice] = useState(false);
 
+  // Interactive upgrades state
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [flippedGroups, setFlippedGroups] = useState({});
+  const [progress, setProgress] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ecodomino_progress');
+      return saved
+        ? JSON.parse(saved)
+        : { score: 0, decoded: [], quizzesPassed: [], playedChains: [] };
+    } catch {
+      return { score: 0, decoded: [], quizzesPassed: [], playedChains: [] };
+    }
+  });
+
+  const playTimerRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ecodomino_progress', JSON.stringify(progress));
+    } catch {
+      // ignore storage errors
+    }
+  }, [progress]);
+
+  // Cleanup autoplay timer on story switch or unmount
+  useEffect(() => {
+    return () => {
+      if (playTimerRef.current) clearInterval(playTimerRef.current);
+    };
+  }, [storyId]);
+
   const t = THEMES[theme];
   const story = STORIES.find((s) => s.id === storyId) || STORIES[0];
   const currentToggles = toggleState[story.id] || {};
@@ -427,13 +471,101 @@ export default function App() {
   const stakeholders = story.stakeholders(currentToggles);
 
   const handleToggle = (id) => {
+    const prevStakeholders = story.stakeholders(currentToggles);
+    const nextToggles = {
+      ...currentToggles,
+      [id]: !currentToggles[id]
+    };
+    const nextStakeholders = story.stakeholders(nextToggles);
+
+    // Detect which stakeholder cards flipped status
+    const newlyFlipped = {};
+    nextStakeholders.forEach((st, idx) => {
+      if (prevStakeholders[idx] && prevStakeholders[idx].status !== st.status) {
+        newlyFlipped[st.group] = `${prevStakeholders[idx].status.toUpperCase()} → ${st.status.toUpperCase()}`;
+      }
+    });
+
     setToggleState((prev) => ({
       ...prev,
-      [story.id]: {
-        ...(prev[story.id] || {}),
-        [id]: !((prev[story.id] || {})[id])
-      }
+      [story.id]: nextToggles
     }));
+
+    if (Object.keys(newlyFlipped).length > 0) {
+      setFlippedGroups(newlyFlipped);
+      setTimeout(() => setFlippedGroups({}), 2600);
+    }
+  };
+
+  const handleResetScenario = () => {
+    if (playTimerRef.current) clearInterval(playTimerRef.current);
+    setIsPlaying(false);
+    setExpandedNode(0);
+    setFlippedGroups({});
+    setToggleState((prev) => ({
+      ...prev,
+      [story.id]: {}
+    }));
+  };
+
+  const handlePlayChain = () => {
+    if (isPlaying) {
+      clearInterval(playTimerRef.current);
+      setIsPlaying(false);
+      return;
+    }
+
+    setIsPlaying(true);
+    let step = 0;
+    setExpandedNode(0);
+
+    playTimerRef.current = setInterval(() => {
+      step += 1;
+      if (step >= rippleNodes.length) {
+        clearInterval(playTimerRef.current);
+        setIsPlaying(false);
+        setProgress((prev) => {
+          if (prev.playedChains.includes(story.id)) return prev;
+          return {
+            ...prev,
+            score: prev.score + 15,
+            playedChains: [...prev.playedChains, story.id]
+          };
+        });
+      } else {
+        setExpandedNode(step);
+      }
+    }, 1100);
+  };
+
+  const handleJargonClick = (term) => {
+    const isOpening = activeJargon !== term;
+    setActiveJargon(isOpening ? term : null);
+
+    if (isOpening) {
+      setProgress((prev) => {
+        if (prev.decoded.includes(term)) return prev;
+        return {
+          ...prev,
+          score: prev.score + 10,
+          decoded: [...prev.decoded, term]
+        };
+      });
+    }
+  };
+
+  const handleQuizClick = (idx, isCorrect) => {
+    setQuizAnswer((prev) => ({ ...prev, [story.id]: idx }));
+    if (isCorrect) {
+      setProgress((prev) => {
+        if (prev.quizzesPassed.includes(story.id)) return prev;
+        return {
+          ...prev,
+          score: prev.score + 50,
+          quizzesPassed: [...prev.quizzesPassed, story.id]
+        };
+      });
+    }
   };
 
   const handleUrlSubmit = (e) => {
@@ -459,25 +591,37 @@ export default function App() {
               </div>
             </div>
 
-            {/* Theme Switcher */}
-            <div className={`flex items-center rounded-lg border ${t.border} p-0.5`}>
-              {[
-                { id: 'light', icon: Sun, label: 'Light' },
-                { id: 'sepia', icon: BookOpen, label: 'Sepia' },
-                { id: 'dark', icon: Moon, label: 'Dark' }
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => setTheme(m.id)}
-                  className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition ${
-                    theme === m.id ? `${t.accentBg} text-white` : t.muted
-                  }`}
-                  title={`${m.label} mode`}
-                >
-                  <m.icon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{m.label}</span>
-                </button>
-              ))}
+            <div className="flex items-center gap-2">
+              {/* Score / Rank Pill */}
+              <div
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${t.border} ${t.bg} text-[11px] font-semibold`}
+                title="Earn points by decoding jargon (+10), playing ripple chains (+15), and passing quizzes (+50)"
+              >
+                <Award className={`w-3.5 h-3.5 ${t.accent}`} />
+                <span>{progress.score} pts</span>
+                <span className={`hidden sm:inline ${t.muted}`}>• {getRank(progress.score)}</span>
+              </div>
+
+              {/* Theme Switcher */}
+              <div className={`flex items-center rounded-lg border ${t.border} p-0.5`}>
+                {[
+                  { id: 'light', icon: Sun, label: 'Light' },
+                  { id: 'sepia', icon: BookOpen, label: 'Sepia' },
+                  { id: 'dark', icon: Moon, label: 'Dark' }
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setTheme(m.id)}
+                    className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition ${
+                      theme === m.id ? `${t.accentBg} text-white` : t.muted
+                    }`}
+                    title={`${m.label} mode`}
+                  >
+                    <m.icon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{m.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -521,9 +665,12 @@ export default function App() {
                 <button
                   key={s.id}
                   onClick={() => {
+                    if (playTimerRef.current) clearInterval(playTimerRef.current);
+                    setIsPlaying(false);
                     setStoryId(s.id);
                     setExpandedNode(0);
                     setActiveJargon(null);
+                    setFlippedGroups({});
                   }}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition ${
                     active
@@ -533,6 +680,9 @@ export default function App() {
                 >
                   <Icon className="w-3.5 h-3.5" />
                   {s.shortTitle}
+                  {progress.quizzesPassed.includes(s.id) && (
+                    <CheckCircle2 className="w-3 h-3 opacity-90" />
+                  )}
                 </button>
               );
             })}
@@ -582,9 +732,7 @@ export default function App() {
                     <span className="relative inline-block">
                       <button
                         type="button"
-                        onClick={() =>
-                          setActiveJargon(activeJargon === para.jargon.term ? null : para.jargon.term)
-                        }
+                        onClick={() => handleJargonClick(para.jargon.term)}
                         className={`underline decoration-dotted underline-offset-4 font-semibold ${t.accent} hover:opacity-80`}
                       >
                         {para.jargon.term}
@@ -593,7 +741,10 @@ export default function App() {
                         <span
                           className={`absolute z-20 left-0 top-7 w-72 p-3 rounded-xl border ${t.border} ${t.surface} shadow-xl text-left font-sans text-xs leading-normal ${t.text}`}
                         >
-                          <span className="block font-bold mb-1">{para.jargon.term}</span>
+                          <span className="flex items-center justify-between font-bold mb-1">
+                            <span>{para.jargon.term}</span>
+                            <span className={`text-[10px] ${t.accent}`}>+10 pts</span>
+                          </span>
                           <span className={t.muted}>{para.jargon.definition}</span>
                         </span>
                       )}
@@ -604,15 +755,20 @@ export default function App() {
               ))}
             </div>
             <p className={`mt-5 text-[11px] font-sans ${t.muted}`}>
-              Tip: Click any <span className={`underline decoration-dotted ${t.accent}`}>dotted-underlined term</span> to decode the jargon.
+              Tip: Click any <span className={`underline decoration-dotted ${t.accent}`}>dotted-underlined term</span> to decode the jargon and earn +10 pts.
             </p>
           </article>
 
           {/* Quiz Card */}
           <div className={`rounded-2xl border ${t.border} ${t.surface} p-6 shadow-sm`}>
-            <div className="flex items-center gap-2 mb-3">
-              <HelpCircle className={`w-4 h-4 ${t.accent}`} />
-              <h3 className="text-xs font-bold uppercase tracking-wider">Predict the Next Domino</h3>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <HelpCircle className={`w-4 h-4 ${t.accent}`} />
+                <h3 className="text-xs font-bold uppercase tracking-wider">Predict the Next Domino</h3>
+              </div>
+              <span className={`text-[11px] font-semibold ${t.accent}`}>
+                {progress.quizzesPassed.includes(story.id) ? 'Solved ✓' : '+50 pts'}
+              </span>
             </div>
             <p className="font-serif font-semibold text-base mb-4">{story.quiz.question}</p>
             <div className="space-y-2.5">
@@ -621,7 +777,7 @@ export default function App() {
                 return (
                   <button
                     key={idx}
-                    onClick={() => setQuizAnswer((prev) => ({ ...prev, [story.id]: idx }))}
+                    onClick={() => handleQuizClick(idx, opt.correct)}
                     className={`w-full text-left p-3 rounded-xl border text-sm transition ${
                       selected
                         ? opt.correct
@@ -658,9 +814,18 @@ export default function App() {
         <section className={`lg:col-span-6 space-y-6 ${mobileTab === 'map' ? 'block' : 'hidden lg:block'}`}>
           {/* What If Toggles */}
           <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
-            <div className="flex items-center gap-2 mb-3">
-              <Sliders className={`w-4 h-4 ${t.accent}`} />
-              <h3 className="text-xs font-bold uppercase tracking-wider">What If? Scenario Toggles</h3>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Sliders className={`w-4 h-4 ${t.accent}`} />
+                <h3 className="text-xs font-bold uppercase tracking-wider">What If? Scenario Toggles</h3>
+              </div>
+              <button
+                onClick={handleResetScenario}
+                className={`flex items-center gap-1 text-[11px] font-medium ${t.muted} hover:opacity-80`}
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset
+              </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {story.toggles.map((tg) => {
@@ -676,7 +841,7 @@ export default function App() {
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-xs font-bold">{tg.label}</span>
                       <span
-                        className={`w-8 h-4 rounded-full flex items-center px-0.5 transition ${
+                        className={`w-8 h-4 rounded-full flex items-center px-0.5 transition shrink-0 ${
                           active ? t.accentBg : 'bg-stone-300'
                         }`}
                       >
@@ -697,8 +862,17 @@ export default function App() {
           {/* Interactive Ripple Effect Chain */}
           <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider">Interactive Ripple Chain</h3>
-              <span className={`text-[11px] ${t.muted}`}>Click any domino to expand</span>
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Interactive Ripple Chain</h3>
+                <span className={`text-[11px] ${t.muted}`}>Click any domino or auto-play the chain</span>
+              </div>
+              <button
+                onClick={handlePlayChain}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${t.accentBg} text-white hover:opacity-90 transition`}
+              >
+                <Play className={`w-3 h-3 ${isPlaying ? 'animate-pulse' : ''}`} />
+                {isPlaying ? 'Playing...' : 'Play Chain'}
+              </button>
             </div>
             <div className="space-y-2.5">
               {rippleNodes.map((node, idx) => {
@@ -707,8 +881,8 @@ export default function App() {
                   <div key={idx} className="relative">
                     <button
                       onClick={() => setExpandedNode(isOpen ? -1 : idx)}
-                      className={`w-full text-left p-3.5 rounded-xl border transition ${
-                        isOpen ? t.nodeActive : `${t.border} hover:opacity-90`
+                      className={`w-full text-left p-3.5 rounded-xl border transition-all duration-300 ${
+                        isOpen ? `${t.nodeActive} scale-[1.01]` : `${t.border} hover:opacity-90`
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -748,14 +922,22 @@ export default function App() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {stakeholders.map((st, idx) => {
                 const isWin = st.status === 'win';
+                const flipLabel = flippedGroups[st.group];
                 return (
                   <div
                     key={idx}
-                    className={`p-3 rounded-xl border text-xs ${isWin ? t.badgeWin : t.badgeLose}`}
+                    className={`p-3 rounded-xl border text-xs transition-all duration-300 ${
+                      isWin ? t.badgeWin : t.badgeLose
+                    } ${flipLabel ? 'ring-2 ring-amber-400 scale-[1.02]' : ''}`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="font-bold">{st.group}</span>
-                      {isWin ? (
+                      {flipLabel ? (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9px] font-bold">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          {flipLabel}
+                        </span>
+                      ) : isWin ? (
                         <TrendingUp className="w-3.5 h-3.5 shrink-0" />
                       ) : (
                         <TrendingDown className="w-3.5 h-3.5 shrink-0" />
