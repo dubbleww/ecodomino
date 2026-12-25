@@ -1021,4 +1021,38 @@ export default function App() {
 
           <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
             <h3 className="text-xs font-bold uppercase tracking-wider mb-3">Who Wins, Who Pays</h3>
-            <div className="grid grid-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {stakeholders.map((st, idx) => {
+                const isWin = st.status === 'win';
+                const flipLabel = flippedGroups[st.group];
+                return (
+                  <div
+                    key={idx}
+                    className={`p-3 rounded-xl border text-xs transition-all duration-300 ${
+                      isWin ? t.badgeWin : t.badgeLose
+                    } ${flipLabel ? 'ring-2 ring-amber-400 scale-[1.02]' : ''}`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="font-bold">{st.group}</span>
+                      {flipLabel ? (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9px] font-bold">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          {flipLabel}
+                        </span>
+                      ) : isWin ? (
+                        <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <TrendingDown className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                    </div>
+                    <p className="opacity-90 leading-snug">{st.role}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
