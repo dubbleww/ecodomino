@@ -1,806 +1,538 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Zap,
   Globe,
-  ShieldAlert,
-  ArrowDown,
-  ChevronRight,
-  ChevronDown,
-  Sparkles,
-  BookOpen,
-  GitBranch,
+  Factory,
   Sun,
   Moon,
-  Coffee,
-  Link2,
-  X,
+  BookOpen,
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
   CheckCircle2,
-  AlertCircle,
+  XCircle,
+  Link2,
+  Sliders,
+  Info,
+  HelpCircle,
   TrendingUp,
   TrendingDown,
-  Minus,
-  HelpCircle,
-  Info,
-  SlidersHorizontal
+  ShieldAlert
 } from 'lucide-react';
 
-// Static JSON dataset powering EcoDomino (100% offline, zero backend required)
 const STORIES = [
   {
     id: 'ai-grid',
     title: 'AI Data Centers & The Power Grid',
     shortTitle: 'AI & Power Grid',
     category: 'Energy Transition',
-    readTime: '4 min read',
-    icon: 'zap',
-    subtitle:
-      'Why booming artificial intelligence demand is colliding with clean energy targets, aging transmission lines, and household electricity bills.',
-    quietIncentive:
-      'Regulated investor-owned utilities typically earn a guaranteed profit margin (return on equity) on capital they spend building new power plants and transmission lines—not on helping customers save electricity.',
-    jargon: {
-      rate_base: {
-        label: 'rate-base expansion',
-        def: 'When a regulated utility builds new infrastructure (substations, gas plants, poles), the cost is added to its "rate base"—the total asset value on which regulators guarantee a fixed profit percentage paid by ratepayers.'
+    readTime: '3 min read',
+    icon: Zap,
+    source: 'EcoDomino Curated Brief',
+    toggles: [
+      {
+        id: 'double-demand',
+        label: 'Data Center Load Doubles Again',
+        description: 'Hyperscalers accelerate AI cluster buildouts faster than utilities can add transmission.'
       },
-      grid_curtailment: {
-        label: 'grid curtailment',
-        def: 'Deliberately shutting down wind or solar farms even when the sun is shining or wind is blowing, because local power lines cannot carry the extra electricity to where it is needed.'
-      },
-      peaker_plants: {
-        label: 'peaker plants',
-        def: 'Expensive, rarely used natural gas power plants that switch on only during extreme heat waves or sudden surges in demand, often locking in higher carbon emissions for decades.'
+      {
+        id: 'clean-mandate',
+        label: 'Strict 24/7 Clean Power Mandate',
+        description: 'Regulators require new data centers to match every megawatt-hour with zero-carbon power.'
       }
-    },
+    ],
     article: [
-      'After two decades of nearly flat electricity demand in the United States and Europe, the sudden boom in artificial intelligence has flipped the script overnight. A single hyperscale AI data center can draw as much power as 100,000 homes—and it needs that electricity 24 hours a day, with zero tolerance for flickers.',
-      'In theory, tech giants have pledged to match every megawatt-hour with renewable energy. In practice, wind and solar face bottlenecks. Because building long-distance transmission lines takes seven to ten years, grids frequently suffer from {{grid_curtailment}}—wasting clean power in rural areas while urban data center hubs scramble for reliable supply.',
-      'To bridge the gap, regional utilities are proposing {{rate_base}} on a historic scale: delaying the retirement of coal units and fast-tracking new natural gas {{peaker_plants}}. Because the infrastructure cost is spread across every customer on the grid, households end up quietly financing the physical backbone of the AI boom through higher monthly delivery charges.',
-      'The result is a quiet political-economy collision: cities that want the tax revenue and tech prestige of data centers must decide whether regular families—or Big Tech itself—should absorb the cost of keeping the lights on.'
-    ],
-    whatIfToggles: [
       {
-        id: 'clean_247',
-        label: 'Mandate 100% 24/7 Clean Energy',
-        description: 'Require new data centers to match power hourly with carbon-free sources.',
-        badge: 'Policy Shock'
+        text: 'Every prompt sent to a modern AI model runs on rows of specialized chips drawing constant, massive electricity. As tech giants rush to build gigawatt-scale campuses, local utilities face an unexpected bottleneck: building high-voltage transmission lines takes 7 to 10 years, while a data center can go up in 18 months. In regions with tight supply, operators run into ',
+        jargon: {
+          term: 'grid curtailment',
+          definition: 'When a grid operator intentionally restricts or shuts down power delivery (or renewable output) because local wires cannot safely carry the load.'
+        },
+        after: '—forcing utilities to keep older gas and coal plants online longer than planned.'
       },
       {
-        id: 'remove_cap',
-        label: 'Remove Utility Rate-Cap',
-        description: 'Let utilities pass grid upgrade costs directly onto household bills faster.',
-        badge: 'Pricing Rule'
+        text: 'Upgrading substations and peaker plants costs billions. Because regulated utilities earn a guaranteed rate of return on capital expenditures, they have a quiet incentive to approve massive infrastructure expansions. Those costs rarely stay strictly on tech companies’ invoices; through rate-base adjustments, part of the bill is socialized across local households and small businesses.'
+      },
+      {
+        text: 'Meanwhile, clean energy goals collide with reliability fears. Utilities face the risk of ',
+        jargon: {
+          term: 'stranded assets',
+          definition: 'Energy infrastructure—like fossil-fuel plants or pipelines—that loses its economic value before the end of its expected lifespan due to policy shifts or cleaner alternatives.'
+        },
+        after: ', pushing them to demand long-term contracts before committing to either new gas turbines or nuclear restarts.'
       }
     ],
-    rippleChain: [
+    rippleChain: (toggles) => [
       {
-        step: 'Trigger',
-        title: 'Hyperscale AI Cluster Approved',
-        summary: 'Tech firms sign contracts for 500MW of round-the-clock power.',
-        why: 'Training frontier AI models requires dense racks of GPUs running continuously, creating an immediate spike in local baseload demand.',
-        example: 'Northern Virginia and Ireland have both seen data centers grow to consume over 20% of regional electricity.',
-        breaker: 'Strict moratoriums on new grid connections until transmission upgrades are finished.',
-        overrides: {
-          clean_247: {
-            summary: 'Tech firms must fund nuclear restarts, geothermal, and giant battery banks.',
-            why: 'Without access to fossil backup, hyperscalers must pay a steep premium for firm, carbon-free power around the clock.'
-          }
-        }
+        order: 'Trigger',
+        title: toggles.doubleDemand ? 'Hyper-Scale AI Surge (2x Load)' : 'Booming AI Data Center Demand',
+        detail: toggles.doubleDemand
+          ? 'Unprecedented electricity demand overwhelms regional interconnection queues, triggering multi-year waitlists for new grid hookups.'
+          : 'New AI training campuses require 24/7 baseload power equivalent to small cities.',
+        blocker: 'Breakthroughs in chip efficiency and smaller, specialized AI models lowering power per query.'
       },
       {
-        step: '1st-Order Effect',
-        title: 'Utilities Delay Fossil Retirements',
-        summary: 'Aging gas and coal plants stay open years past schedule.',
-        why: 'Grid operators fear blackouts during summer peaks and prioritize immediate reliability over long-term climate pledges.',
-        example: 'Multiple Midwestern utilities pushed back coal plant closures specifically to serve incoming data center loads.',
-        breaker: 'Rapid deployment of grid-scale lithium-iron-phosphate (LFP) batteries.',
-        overrides: {
-          clean_247: {
-            title: 'Surge in Firm Clean-Tech Orders',
-            summary: 'Nuclear restarts and long-duration storage attract billions in tech capital.',
-            why: 'Big Tech uses its massive balance sheet to underwrite first-of-a-kind clean energy projects.'
-          },
-          remove_cap: {
-            title: 'Accelerated Grid Spending Spree',
-            summary: 'Utilities fast-track expensive new gas peaker plants and substations.',
-            why: 'With rate caps lifted, utilities face less regulatory pushback when recovering capital costs immediately.'
-          }
-        }
+        order: '1st-Order',
+        title: toggles.cleanMandate ? 'Nuclear & Storage Rush' : 'Delayed Fossil Plant Retirements',
+        detail: toggles.cleanMandate
+          ? 'Tech firms lock up existing nuclear plants and utility-scale batteries to meet strict 24/7 carbon-free rules.'
+          : 'Utilities extend the life of natural gas and coal plants to prevent summer and winter blackouts.',
+        blocker: 'Faster federal permitting reform that accelerates interstate high-voltage transmission.'
       },
       {
-        step: '2nd-Order Effect',
-        title: 'Wholesale Power Prices Rise',
-        summary: 'Competition for scarce grid capacity drives up auction prices.',
-        why: 'In wholesale capacity markets, the most expensive plant needed to meet peak demand sets the clearing price for everyone.',
-        example: 'PJM capacity auction prices jumped dramatically in 2024–2025 amid rising load forecasts and tight supply.',
-        breaker: 'Special "large-load tariffs" that force data centers to pay for dedicated generation.',
-        overrides: {
-          remove_cap: {
-            summary: 'Monthly household bills jump 12–18% within a year.',
-            why: 'Delivery fees climb immediately to fund substation and peaker plant construction.'
-          }
-        }
+        order: '2nd-Order',
+        title: 'Multi-Billion Grid Upgrade Spending',
+        detail: 'Utilities pour capital into substations, transformers, and long-distance lines to serve growing peak loads.',
+        blocker: 'On-site microgrids and direct tech-company funding that isolates grid upgrades from public rate bases.'
       },
       {
-        step: '3rd-Order Hidden Effect',
-        title: 'Voter Backlash Against Green Mandates',
-        summary: 'Households blame climate policies for higher electricity bills.',
-        why: 'When bills rise, voters rarely distinguish between AI load growth, utility profit margins, and renewable subsidies.',
-        example: 'Local political campaigns increasingly target both data center tax breaks and state renewable mandates simultaneously.',
-        breaker: 'Transparent utility billing showing exactly how much cost comes from industrial load vs. clean energy.',
-        overrides: {
-          clean_247: {
-            title: 'Clean Tech Costs Fall for Everyone Else',
-            summary: 'Big Tech absorbs the early-adopter cost curve of next-gen nuclear and storage.',
-            why: 'Just as early subsidies lowered solar costs, hyperscaler demand accelerates manufacturing scale.'
-          }
-        }
+        order: '3rd-Order',
+        title: 'Higher Household Electricity Bills',
+        detail: 'Regulated utilities recover infrastructure costs across all ratepayers, nudging up monthly utility bills for families.',
+        blocker: 'State utility commissions creating separate "large-load" tariff classes so tech firms pay the full upgrade cost.'
       }
     ],
-    stakeholders: [
+    stakeholders: (toggles) => [
       {
-        name: 'Regulated Utilities',
-        role: 'Build & operate grid assets',
-        baseStatus: 'win',
-        baseReason: 'More substations and power plants expand their guaranteed profit base.',
-        overrides: {
-          remove_cap: {
-            status: 'win',
-            reason: 'Faster cost recovery boosts short-term earnings and reduces regulatory friction.'
-          }
-        }
+        group: 'Regulated Utilities',
+        status: 'win',
+        role: 'Earn guaranteed returns on every billion spent upgrading transmission and substations.'
       },
       {
-        name: 'Household Ratepayers',
-        role: 'Monthly electric bill payers',
-        baseStatus: 'pay',
-        baseReason: 'Shared transmission upgrades raise fixed monthly delivery charges.',
-        overrides: {
-          remove_cap: {
-            status: 'pay',
-            reason: 'Absorb immediate bill spikes with fewer regulatory protections.'
-          },
-          clean_247: {
-            status: 'mixed',
-            reason: 'Short-term tightness persists, but Big Tech bears more of the new-build cost.'
-          }
-        }
+        group: 'Nuclear & Battery Developers',
+        status: toggles.cleanMandate ? 'win' : 'win',
+        role: toggles.cleanMandate
+          ? 'Command record price premiums from tech giants desperate for 24/7 carbon-free power.'
+          : 'Benefit from long-term power purchase agreements backed by deep-pocketed cloud firms.'
       },
       {
-        name: 'Fossil Gas Producers',
-        role: 'Supply peaker plants',
-        baseStatus: 'win',
-        baseReason: 'Data center reliability needs lock in decades of gas demand.',
-        overrides: {
-          clean_247: {
-            status: 'pay',
-            reason: 'Loses lucrative long-term data center supply contracts to clean firm power.'
-          }
-        }
+        group: 'Residential Ratepayers',
+        status: toggles.doubleDemand ? 'lose' : 'lose',
+        role: 'Absorb a share of grid expansion and wholesale capacity price spikes on monthly bills.'
       },
       {
-        name: 'Next-Gen Clean Tech',
-        role: 'Nuclear, geothermal, storage',
-        baseStatus: 'mixed',
-        baseReason: 'Strong interest, but gas remains cheaper and faster to permit today.',
-        overrides: {
-          clean_247: {
-            status: 'win',
-            reason: 'Massive guaranteed contracts unlock financing for commercial scale.'
-          }
-        }
+        group: 'State Climate Targets',
+        status: toggles.cleanMandate ? 'win' : 'lose',
+        role: toggles.cleanMandate
+          ? 'Accelerated by strict matching rules that pull clean baseload tech to market faster.'
+          : 'Pushed off track when aging gas and coal plants stay open to preserve reliability.'
       }
     ],
     quiz: {
-      question:
-        'Suppose a state waives property taxes for a massive AI data center without requiring it to pay upfront for grid upgrades. What is most likely to happen 12 months later?',
+      question: '12 months after a state passes a law requiring data centers to pay 100% of their own grid-upgrade costs, what is the most likely outcome?',
       options: [
-        'Household electricity bills drop due to economies of scale.',
-        'The utility proposes a rate hike across all customers to fund new substations.',
-        'Wind and solar farms automatically double their output overnight.'
-      ],
-      correctIndex: 1,
-      explanation:
-        'Because grid upgrades are typically socialized across the entire rate base, inviting massive new demand without dedicated "large-load" cost allocation pushes upgrade expenses onto everyday households and small businesses.'
+        {
+          text: 'Tech companies build more on-site generation (batteries, solar, or gas) and relocate new campuses to states with cheaper surplus power.',
+          correct: true,
+          feedback: 'Correct! Large-load firms actively arbitrage electricity costs and interconnection timelines across states—and fund on-site power when grid hookups get expensive.'
+        },
+        {
+          text: 'Household electricity bills immediately drop by 40% across the country.',
+          correct: false,
+          feedback: 'Not quite—it protects households from future upgrade spikes, but existing transmission costs and inflation remain in the rate base.'
+        },
+        {
+          text: 'All AI development stops until 2035.',
+          correct: false,
+          feedback: 'Unlikely. Capital simply shifts toward regions with existing surplus capacity or faster permitting.'
+        }
+      ]
     }
   },
   {
-    id: 'ev-minerals',
+    id: 'critical-minerals',
     title: 'Critical Minerals & The EV Trade War',
-    shortTitle: 'EV & Minerals',
-    category: 'Geopolitics & Trade',
-    readTime: '4 min read',
-    icon: 'globe',
-    subtitle:
-      'How rare earth export controls, tariffs, and clean-tech subsidies reshape supply chains—creating surprising winners and losers.',
-    quietIncentive:
-      'Domestic automakers and unions lobby for high tariffs to buy time to retool factories—even if higher tariffs slow overall EV adoption and raise sticker prices for buyers.',
-    jargon: {
-      export_controls: {
-        label: 'export controls',
-        def: 'Government restrictions limiting where strategic raw materials (like gallium, graphite, or rare earth magnets) can be shipped, used as geopolitical leverage during trade disputes.'
+    shortTitle: 'EVs & Minerals',
+    category: 'Trade & Resources',
+    readTime: '3 min read',
+    icon: Globe,
+    source: 'EcoDomino Curated Brief',
+    toggles: [
+      {
+        id: 'double-tariff',
+        label: 'Double Tariffs on Imported EVs & Panels',
+        description: 'Governments raise border duties steeply to shield domestic clean-tech manufacturing.'
       },
-      carbon_leakage: {
-        label: 'carbon leakage',
-        def: 'When strict environmental rules or tariffs in one country cause emissions-intensive manufacturing to simply relocate to a country with looser rules—resulting in no net drop in global emissions.'
-      },
-      subsidy_war: {
-        label: 'subsidy war',
-        def: 'A race between rival governments to hand out tax credits and grants so that battery factories and clean-tech jobs land inside their own borders.'
+      {
+        id: 'export-ban',
+        label: 'Stricter Rare Earth Export Controls',
+        description: 'Major refining nations limit outbound shipments of processed lithium, graphite, and magnets.'
       }
-    },
+    ],
     article: [
-      'A century ago, global energy power meant controlling oil straits. Today, it increasingly means controlling the chemical refining of lithium, cobalt, graphite, and rare earth elements. While mining happens on every continent, the vast majority of battery-grade refining is concentrated in China.',
-      'When Western governments launched a {{subsidy_war}} and slapped steep tariffs on imported electric vehicles and solar panels, the goal was clear: reshore manufacturing jobs and reduce strategic vulnerability. In response, rival capitals threatened {{export_controls}} on key mineral inputs needed for defense and clean-tech motors.',
-      'Trade barriers, however, rarely stay neat. Higher domestic EV prices mean drivers keep older gasoline cars longer—slowing decarbonization in the short term. Meanwhile, manufacturers sometimes reroute components through third countries, creating {{carbon_leakage}} as processing shifts to jurisdictions with dirtier grids and weaker labor standards.',
-      'In the middle sit resource-rich developing nations, suddenly courted by both sides and gaining rare leverage to demand local processing factories rather than simply exporting raw ore.'
-    ],
-    whatIfToggles: [
       {
-        id: 'double_tariff',
-        label: 'Double Tariffs on EVs & Solar',
-        description: 'Raise import duties dramatically to shield domestic factories.',
-        badge: 'Trade Barrier'
+        text: 'Electric vehicles, wind turbines, and grid batteries swap oil barrels for critical minerals—lithium, cobalt, nickel, graphite, and rare earth elements. Because refining capacity is heavily concentrated in just a few countries, environmental policy has fused with national security. When governments slap tariffs on foreign EVs or solar panels, they try to spark domestic factories, but they also risk ',
+        jargon: {
+          term: 'carbon leakage',
+          definition: 'When stricter climate rules or costs in one country push polluting production to another country with weaker rules—keeping global emissions flat or higher.'
+        },
+        after: ' and higher sticker prices at home.'
       },
       {
-        id: 'fast_mining',
-        label: 'Fast-Track Domestic Mining',
-        description: 'Cut permitting timelines for local lithium and copper mines in half.',
-        badge: 'Permitting Reform'
+        text: 'Export controls tighten the vise. Even when a country mines raw lithium domestically, it often lacks the chemical plants to turn rock into battery-grade material. Automakers caught in the middle scramble to sign multi-year offtake agreements, paying a "friend-shoring" premium to secure supply chains outside rival jurisdictions.'
+      },
+      {
+        text: 'The hidden domino lands on consumers and emerging markets: slower adoption of affordable EVs in the West keeps combustion cars on the road longer, while subsidized excess manufacturing abroad floods developing economies with cheap clean tech.'
       }
     ],
-    rippleChain: [
+    rippleChain: (toggles) => [
       {
-        step: 'Trigger',
-        title: 'Tariffs & Export Controls Escalate',
-        summary: 'Major economies restrict clean-tech imports and critical mineral flows.',
-        why: 'Energy security and industrial jobs become top national security priorities.',
-        example: 'Sweeping tariffs on imported EVs, batteries, and solar cells paired with restrictions on graphite and gallium.',
-        breaker: 'Allied trade pacts that pool mineral refining standards and share tax credits.',
-        overrides: {
-          double_tariff: {
-            summary: 'Imported EVs and solar panels become effectively priced out of the domestic market.',
-            why: 'Politicians aim to create a completely sheltered market for domestic automakers.'
-          }
-        }
+        order: 'Trigger',
+        title: toggles.exportBan ? 'Strict Export Controls + Tariffs' : 'Clean-Tech Tariffs & Subsidies',
+        detail: toggles.exportBan
+          ? 'Export restrictions on refined graphite and rare earth magnets collide with higher import tariffs.'
+          : 'Governments pair domestic subsidies with border tariffs to rebuild local battery and EV supply chains.',
+        blocker: 'Multilateral trade agreements creating trusted "minerals clubs" with shared environmental standards.'
       },
       {
-        step: '1st-Order Effect',
-        title: 'Domestic Supply Chains Scramble',
-        summary: 'Automakers pay higher prices for non-Chinese lithium and battery packs.',
-        why: 'Building new refining plants from scratch takes years and costs far more in high-wage economies.',
-        example: 'Battery makers pivot toward allied suppliers in Australia, Chile, and North America.',
-        breaker: 'Breakthrough battery chemistries (like sodium-ion) that avoid scarce minerals.',
-        overrides: {
-          fast_mining: {
-            title: 'Local Mineral Projects Break Ground',
-            summary: 'Streamlined environmental reviews unlock domestic lithium and copper.',
-            why: 'Investors gain certainty when permitting timelines shrink from 10 years to 3–5 years.'
-          }
-        }
+        order: '1st-Order',
+        title: 'Supply Chain Re-Routing',
+        detail: 'Automakers pay higher premiums to lock in non-rival mining and refining contracts years in advance.',
+        blocker: 'Battery chemistry breakthroughs (like sodium-ion) that eliminate scarce metals like cobalt and lithium.'
       },
       {
-        step: '2nd-Order Effect',
-        title: 'Slower Consumer Adoption',
-        summary: 'Higher sticker prices keep budget-conscious buyers in gas cars longer.',
-        why: 'Without affordable entry-level models, EV adoption plateaus among middle-income households.',
-        example: 'Survey data consistently shows upfront price as the #1 barrier to buying an EV.',
-        breaker: 'Targeted point-of-sale rebates for low- and middle-income drivers.',
-        overrides: {
-          double_tariff: {
-            summary: 'Solar installation rates stall and EV sticker prices jump sharply.',
-            why: 'Domestic factories cannot scale fast enough to replace low-cost imports immediately.'
-          }
-        }
+        order: '2nd-Order',
+        title: toggles.doubleTariff ? 'Sticker Shock on Domestic EVs' : 'Slower Price Parity for EVs',
+        detail: toggles.doubleTariff
+          ? 'Doubled tariffs shield local plants but push affordable entry-level EVs further out of reach for middle-income buyers.'
+          : 'Higher input and labor costs delay the moment EVs cost less upfront than comparable gas cars.',
+        blocker: 'Rapid domestic factory scaling and battery recycling cutting per-kilowatt-hour costs.'
       },
       {
-        step: '3rd-Order Hidden Effect',
-        title: 'New Leverage for Resource Nations',
-        summary: 'Emerging economies demand local refineries before granting mine licenses.',
-        why: 'With major powers competing for non-aligned supply, mining nations can negotiate better terms.',
-        example: 'Indonesia banned raw nickel ore exports to force foreign firms to build smelters locally.',
-        breaker: 'Synthetic substitutes or aggressive urban battery recycling programs.',
-        overrides: {
-          fast_mining: {
-            title: 'Rural Environmental Friction',
-            summary: 'Local water-use protests erupt near newly fast-tracked mine sites.',
-            why: 'Moving mines closer to home shifts the ecological footprint—and political resistance—domestically.'
-          }
-        }
+        order: '3rd-Order',
+        title: 'Delayed Decarbonization vs. Industrial Reshoring',
+        detail: 'Drivers hold onto older gas cars longer, trading near-term emissions reductions for long-term supply-chain resilience.',
+        blocker: 'Targeted consumer point-of-sale rebates that offset higher domestic manufacturing costs.'
       }
     ],
-    stakeholders: [
+    stakeholders: (toggles) => [
       {
-        name: 'Domestic Automakers',
-        role: 'Build EVs & gas vehicles',
-        baseStatus: 'win',
-        baseReason: 'Tariffs shield domestic market share from lower-cost foreign competitors.',
-        overrides: {
-          double_tariff: {
-            status: 'win',
-            reason: 'Near-total protection from cheap imports buys years to catch up.'
-          }
-        }
+        group: 'Domestic Miners & Refiners',
+        status: 'win',
+        role: 'Capture generous tax credits and guaranteed buyer demand from automakers diversifying supply.'
       },
       {
-        name: 'EV & Solar Consumers',
-        role: 'Everyday buyers',
-        baseStatus: 'pay',
-        baseReason: 'Fewer low-cost choices mean higher upfront sticker prices.',
-        overrides: {
-          double_tariff: {
-            status: 'pay',
-            reason: 'Prices spike while affordable entry-level imports disappear.'
-          }
-        }
+        group: 'Local Battery Manufacturers',
+        status: toggles.doubleTariff ? 'win' : 'win',
+        role: toggles.doubleTariff
+          ? 'Shielded from low-cost foreign imports, giving them breathing room to scale factories.'
+          : 'Benefit from subsidies designed to offset higher domestic labor and energy costs.'
       },
       {
-        name: 'Domestic Miners',
-        role: 'Extract lithium & copper',
-        baseStatus: 'mixed',
-        baseReason: 'High demand, but slow local permitting delays revenue.',
-        overrides: {
-          fast_mining: {
-            status: 'win',
-            reason: 'Faster approvals turn deposits into cash-flowing assets years earlier.'
-          }
-        }
+        group: 'Car Buyers & Importers',
+        status: toggles.doubleTariff ? 'lose' : 'lose',
+        role: 'Face fewer budget-friendly EV options and higher upfront prices during the transition.'
       },
       {
-        name: 'Local Mine Communities',
-        role: 'Live near extraction sites',
-        baseStatus: 'mixed',
-        baseReason: 'Gain jobs and tax revenue, but worry about groundwater and land impact.',
-        overrides: {
-          fast_mining: {
-            status: 'pay',
-            reason: 'Shorter reviews can reduce community input and environmental safeguards.'
-          }
-        }
+        group: 'Legacy Refining Exporters',
+        status: toggles.exportBan ? 'lose' : 'lose',
+        role: 'Gain leverage short-term, but accelerate global investment in alternative chemistries and rival plants.'
       }
     ],
     quiz: {
-      question:
-        'If a country doubles tariffs on imported solar panels before building enough domestic factories, what happens 12 months later?',
+      question: '12 months after a major exporter restricts refined graphite shipments for EV batteries, what is the biggest unintended side effect?',
       options: [
-        'Domestic solar factories immediately match the low cost of imports.',
-        'Utility-scale solar projects get delayed or cancelled due to higher panel prices.',
-        'Electricity demand automatically shrinks to compensate.'
-      ],
-      correctIndex: 1,
-      explanation:
-        'Tariffs raise import costs immediately, while building competitive domestic manufacturing takes several years. In the gap, project developers face higher costs and delay installations.'
+        {
+          text: 'Global automakers permanently abandon electric vehicles.',
+          correct: false,
+          feedback: 'EV investment continues; companies instead search for substitute materials and alternative suppliers.'
+        },
+        {
+          text: 'Prices spike temporarily while rivals accelerate synthetic graphite plants and non-graphite battery research.',
+          correct: true,
+          feedback: 'Spot on! Weaponizing a chokepoint creates short-term leverage but speeds up innovation and diversification that erode that monopoly over time.'
+        },
+        {
+          text: 'Gasoline prices drop to zero.',
+          correct: false,
+          feedback: 'If anything, slower EV adoption keeps global oil demand slightly higher for longer.'
+        }
+      ]
     }
   },
   {
-    id: 'flood-insurance',
-    title: 'Flood Risk & Home Insurance',
-    shortTitle: 'Flood & Insurance',
-    category: 'Climate Adaptation',
-    readTime: '4 min read',
-    icon: 'shield',
-    subtitle:
-      'How extreme weather ripples through private insurance markets, mortgage lending, home values, and taxpayer-backed bailouts.',
-    quietIncentive:
-      'Coastal municipalities rely heavily on property taxes from high-value homes, creating a strong incentive to approve new development—even in flood-prone zones—while federal programs absorb catastrophic losses.',
-    jargon: {
-      loss_ratio: {
-        label: 'loss ratio',
-        def: 'The percentage of insurance premiums an insurer pays out in claims. When extreme weather pushes the loss ratio above 100%, insurers lose money and either hike rates or exit the state.'
+    id: 'housing-chemicals',
+    title: 'War Costs, Chemical Makers & The Housing Slump',
+    shortTitle: 'War & Housing',
+    category: 'Geopolitics & Supply Chains',
+    readTime: '3 min read',
+    icon: Factory,
+    source: 'Reuters (Dec 17, 2026)',
+    toggles: [
+      {
+        id: 'hormuz-disruption',
+        label: 'Prolonged Strait of Hormuz Disruption',
+        description: 'Energy and feedstock prices surge further as Middle East shipping routes stay strained.'
       },
-      stranded_assets: {
-        label: 'stranded assets',
-        def: 'Physical assets—like coastal homes or fossil-fuel plants—that suffer unexpected, permanent drops in market value because of climate risk, policy shifts, or uninsurability.'
-      },
-      moral_hazard: {
-        label: 'moral hazard',
-        def: 'When people take greater risks (like rebuilding repeatedly in a floodplain) because someone else—such as a taxpayer-backed insurance pool—absorbs the catastrophic financial downside.'
+      {
+        id: 'rate-cut',
+        label: 'Emergency Mortgage Rate Relief',
+        description: 'Lower borrowing costs bring buyers back to housing starts and renovations.'
       }
-    },
+    ],
     article: [
-      'For decades, climate change felt like a distant graph. Today, its sharpest economic signal arrives in an annual envelope: the homeowner insurance renewal notice. As severe storms, flash floods, and wildfires strike more frequently, insurers are seeing their {{loss_ratio}} soar past sustainable levels.',
-      'Unlike governments, insurance companies reprice risk every 12 months. When state regulators cap how much private insurers can raise rates, companies simply stop writing new policies and leave. Homeowners are then pushed into state-run "insurers of last resort"—which are often underfunded and backed by every taxpayer in the state.',
-      'The real domino falls in the mortgage market. Banks will not issue a 30-year loan without valid hazard insurance. If coverage becomes unaffordable or unavailable, buyers disappear, turning once-booming properties into {{stranded_assets}} and shrinking local tax bases.',
-      'Yet reforming subsidized flood insurance is politically explosive. Ending subsidies fights {{moral_hazard}} by forcing prices to reflect true risk—but it also hits working-class families who bought homes decades ago long before today’s flood maps existed.'
-    ],
-    whatIfToggles: [
       {
-        id: 'end_subsidies',
-        label: 'End Federal Flood Subsidies',
-        description: 'Force flood insurance to reflect true actuarial climate risk.',
-        badge: 'Market Pricing'
+        text: 'Chemical makers sit quietly inside every new house—supplying PVC pipes, insulation, sealants, and architectural coatings. In late 2026, those producers are caught in a two-sided vise: disruptions from the 2026 Iran war are driving up energy and ',
+        jargon: {
+          term: 'feedstock costs',
+          definition: 'Raw inputs—often oil, natural gas, or petrochemicals—used to manufacture plastics, resins, paints, and other industrial materials.'
+        },
+        after: ' while high mortgage rates and affordability pressures stall U.S. homebuilding.'
       },
       {
-        id: 'carbon_tax',
-        label: 'Add a $50/ton Carbon Tax',
-        description: 'Price emissions directly to fund coastal resilience and home buyouts.',
-        badge: 'Fiscal Policy'
+        text: 'Homebuilder D.R. Horton reported a 23% jump in order cancellations year-over-year, while PulteGroup cited stretched affordability and high monthly payments. Paint giant Sherwin-Williams saw single-family home completions fall by a high single-digit percentage in the third quarter, and the American Chemistry Council expects U.S. chemical volumes (excluding pharmaceuticals) to decline in 2026 before rebounding in 2027.'
+      },
+      {
+        text: 'The catch for buyers is that weaker demand does not automatically lower prices. Some specialty materials firms have begun shifting from traditional supply-demand pricing to ',
+        jargon: {
+          term: 'cost pass-through surcharges',
+          definition: 'Contract clauses that let suppliers automatically tack sudden energy, freight, or raw-material spikes onto customer invoices instead of absorbing the loss.'
+        },
+        after: '—protecting their own margins while pushing inflation back onto builders and households.'
       }
     ],
-    rippleChain: [
+    rippleChain: (toggles) => [
       {
-        step: 'Trigger',
-        title: 'Consecutive Billion-Dollar Floods',
-        summary: 'Extreme rainfall overwhelms aging storm drains and coastal levees.',
-        why: 'Warmer air holds more moisture, turning once-in-a-century storms into frequent events.',
-        example: 'Private insurers have scaled back coverage across parts of Florida, Louisiana, and California.',
-        breaker: 'Strict building codes, elevated foundations, and restored coastal wetlands.',
-        overrides: {
-          carbon_tax: {
-            summary: 'Carbon tax revenue begins funding seawalls, drainage, and voluntary buyouts.',
-            why: 'Direct resilience funding lowers expected future damage on high-risk properties.'
-          }
-        }
+        order: 'Trigger',
+        title: toggles.hormuzDisruption ? 'Escalating War & Hormuz Bottleneck' : '2026 Iran War + High Mortgage Rates',
+        detail: toggles.hormuzDisruption
+          ? 'Strained Middle East shipping lanes drive oil, gas, and petrochemical feedstock prices sharply higher worldwide.'
+          : 'Geopolitical conflict disrupts Middle East shipping and energy feedstocks while borrowing costs sideline prospective homebuyers.',
+        blocker: 'A diplomatic ceasefire reopening energy routes or central bank rate cuts restoring affordability.'
       },
       {
-        step: '1st-Order Effect',
-        title: 'Insurers Hike Rates or Exit',
-        summary: 'Reinsurance costs spike globally and premiums double in high-risk ZIP codes.',
-        why: 'Insurers must price next year’s storms accurately to avoid insolvency.',
-        example: 'State-run insurer-of-last-resort pools surge to record policy counts.',
-        breaker: 'Parametric insurance payouts that settle quickly without lengthy claim disputes.',
-        overrides: {
-          end_subsidies: {
-            summary: 'Actuarial pricing triples premiums in repeat-flood coastal zones overnight.',
-            why: 'Removing government discounts reveals the true cost of rebuilding after storms.'
-          }
-        }
+        order: '1st-Order',
+        title: toggles.rateCut ? 'Stabilizing Housing Orders' : 'Housing Cancellations & Softer Orders',
+        detail: toggles.rateCut
+          ? 'Lower mortgage rates coax sidelined buyers back into the market, easing cancellation rates for builders.'
+          : 'D.R. Horton cancellations rise 23% and single-family completions slide, shrinking orders for PVC, insulation, sealants, and coatings.',
+        blocker: 'Government housing subsidies or builder rate-buydown incentives keeping closings moving.'
       },
       {
-        step: '2nd-Order Effect',
-        title: 'Mortgage & Property Value Squeeze',
-        summary: 'High carrying costs shrink the pool of buyers who qualify for loans.',
-        why: 'Mortgage lenders count insurance premiums toward a borrower’s debt-to-income limit.',
-        example: 'All-cash buyers gain bargaining power over traditional financed homebuyers.',
-        breaker: 'Long-term resilience upgrades that earn certified insurance discounts.',
-        overrides: {
-          end_subsidies: {
-            summary: 'Uninsurable homes drop sharply in resale value.',
-            why: 'Buyers discount properties heavily when annual insurance costs rival mortgage payments.'
-          }
-        }
+        order: '2nd-Order',
+        title: 'Chemical Margin Squeeze',
+        detail: 'Producers face shifting factory volumes at the exact same moment oil, gas, and freight volatility keeps replacement costs elevated.',
+        blocker: 'Lower U.S. natural gas feedstock prices giving North American plants a cost cushion over Asian rivals.'
       },
       {
-        step: '3rd-Order Hidden Effect',
-        title: 'Municipal Tax Crunch',
-        summary: 'Lower home values squeeze city budgets for schools, roads, and fire services.',
-        why: 'Local governments depend on property taxes to fund basic public infrastructure.',
-        example: 'Coastal towns face a tough choice: raise tax rates on remaining residents or cut services.',
-        breaker: 'Planned managed-retreat programs funded jointly by state and federal grants.',
-        overrides: {
-          carbon_tax: {
-            title: 'Funded Transition & Buyout Pool',
-            summary: 'Revenues help relocate willing households out of the highest-risk zones.',
-            why: 'Giving communities an exit ramp eases the shock of declining coastal property values.'
-          }
-        }
+        order: '3rd-Order',
+        title: 'Hidden Cost Pass-Through & Surcharges',
+        detail: 'Specialty chemical suppliers add surcharge clauses to protect profits—keeping renovation, paint, and new-build prices sticky even in a slump.',
+        blocker: 'Increased domestic competition or inventory gluts forcing suppliers to eat higher input costs.'
       }
     ],
-    stakeholders: [
+    stakeholders: (toggles) => [
       {
-        name: 'Inland Taxpayers',
-        role: 'Backstop public pools',
-        baseStatus: 'pay',
-        baseReason: 'Indirectly subsidize underpriced policies and disaster bailouts in high-risk zones.',
-        overrides: {
-          end_subsidies: {
-            status: 'win',
-            reason: 'No longer forced to subsidize repeat rebuilding in high-risk floodplains.'
-          }
-        }
+        group: 'Specialty Materials Makers',
+        status: 'win',
+        role: 'Protected by high switching costs and surcharge clauses that pass war-driven input spikes downstream.'
       },
       {
-        name: 'Coastal Homeowners',
-        role: 'Hold property equity',
-        baseStatus: 'mixed',
-        baseReason: 'Shielded partly by subsidies today, but face rising out-of-pocket premiums.',
-        overrides: {
-          end_subsidies: {
-            status: 'pay',
-            reason: 'Face sudden premium spikes and potential drops in home resale value.'
-          },
-          carbon_tax: {
-            status: 'mixed',
-            reason: 'Pay higher fuel costs, but gain access to resilience grants and buyouts.'
-          }
-        }
+        group: 'North American Chemical Plants',
+        status: 'win',
+        role: 'Relatively advantaged over Asian and Gulf competitors thanks to ample domestic feedstock supply.'
       },
       {
-        name: 'Private Insurers',
-        role: 'Underwrite hazard risk',
-        baseStatus: 'pay',
-        baseReason: 'Squeezed between surging disaster payouts and state caps on rate increases.',
-        overrides: {
-          end_subsidies: {
-            status: 'win',
-            reason: 'Risk-accurate pricing restores profitability and encourages private capital back.'
-          }
-        }
+        group: 'Commodity Coatings & PVC Suppliers',
+        status: toggles.rateCut ? 'win' : 'lose',
+        role: toggles.rateCut
+          ? 'Benefit quickly if lower mortgage rates revive single-family completions and repainting demand.'
+          : 'Squeezed from both sides as falling single-family completions cut volumes while input costs stay volatile.'
       },
       {
-        name: 'Resilience Builders',
-        role: 'Drainage & elevation firms',
-        baseStatus: 'win',
-        baseReason: 'Rising risk drives demand for seawalls, pumps, and fortified roofs.',
-        overrides: {
-          carbon_tax: {
-            status: 'win',
-            reason: 'Dedicated carbon-tax revenue funds a boom in adaptation infrastructure.'
-          }
-        }
+        group: 'Prospective Homebuyers & Renovators',
+        status: toggles.rateCut ? 'win' : 'lose',
+        role: toggles.rateCut
+          ? 'Gain breathing room on monthly payments, though sticky material prices remain a headwind.'
+          : 'Hit simultaneously by elevated mortgage rates, builder labor shortages, and sticky material prices.'
       }
     ],
     quiz: {
-      question:
-        'What is the most likely 12-month ripple effect when private insurers completely exit a flood-prone coastal county?',
+      question: 'If U.S. housing starts fall sharply next quarter while Middle East shipping stays disrupted, what happens to industrial chemical prices?',
       options: [
-        'Home prices immediately skyrocket due to lower monthly costs.',
-        'Homeowners shift onto taxpayer-backed pools and mortgage approvals slow down.',
-        'Local property taxes automatically drop to zero.'
-      ],
-      correctIndex: 1,
-      explanation:
-        'When private insurers leave, homeowners rely on state-run insurers of last resort. Because lenders require hazard insurance, higher or scarcer coverage makes it harder for buyers to secure mortgages.'
+        {
+          text: 'They drop steeply across the board as factories clear excess stock.',
+          correct: false,
+          feedback: 'Not necessarily—feedstock, energy, and freight spikes can push replacement costs up even when construction demand slows.'
+        },
+        {
+          text: 'They stay sticky or split by region, as suppliers use surcharges to pass rising feedstock and freight costs to buyers.',
+          correct: true,
+          feedback: 'Spot on! Lower demand softens volumes, but volatile energy, shipping, and feedstock costs keep prices elevated—especially where specialty firms hold pricing power.'
+        },
+        {
+          text: 'They freeze completely until mortgage rates drop below 4%.',
+          correct: false,
+          feedback: 'Chemical markets reprice continuously as energy, freight, and inventory conditions shift.'
+        }
+      ]
     }
   }
 ];
 
-// Theme token configurations for Light, Dark, and Sepia reading modes
 const THEMES = {
   light: {
-    bg: 'bg-[#FAF9F6]',
+    bg: 'bg-stone-50',
     surface: 'bg-white',
-    surfaceSubtle: 'bg-[#F3F1EC]',
-    border: 'border-[#E2DFD7]',
-    text: 'text-[#1E2421]',
-    textMuted: 'text-[#5A635E]',
-    accent: 'text-[#2F5D50]',
-    accentBg: 'bg-[#2F5D50]',
-    accentSoft: 'bg-[#E6EFEA]',
-    accentBorder: 'border-[#B7CFC3]',
-    costText: 'text-[#9A3412]',
-    costBg: 'bg-[#FEF2EC]',
-    costBorder: 'border-[#F4C7B2]',
-    amberBg: 'bg-[#FEF8EB]',
-    amberBorder: 'border-[#EBD29B]',
-    amberText: 'text-[#854D0E]',
-    pillActive: 'bg-[#2F5D50] text-white border-[#2F5D50]',
-    pillInactive: 'bg-white text-[#3F4843] border-[#D8D4CA] hover:border-[#2F5D50]'
-  },
-  dark: {
-    bg: 'bg-[#121614]',
-    surface: 'bg-[#1A201D]',
-    surfaceSubtle: 'bg-[#222A26]',
-    border: 'border-[#2E3833]',
-    text: 'text-[#E9EDE9]',
-    textMuted: 'text-[#9BA8A1]',
-    accent: 'text-[#6EE7B7]',
-    accentBg: 'bg-[#2F6F5E]',
-    accentSoft: 'bg-[#1E332B]',
-    accentBorder: 'border-[#365B4D]',
-    costText: 'text-[#FDBA74]',
-    costBg: 'bg-[#362019]',
-    costBorder: 'border-[#613426]',
-    amberBg: 'bg-[#2E2716]',
-    amberBorder: 'border-[#57461E]',
-    amberText: 'text-[#FCD34D]',
-    pillActive: 'bg-[#3B826E] text-white border-[#3B826E]',
-    pillInactive: 'bg-[#1A201D] text-[#C8D1CC] border-[#2E3833] hover:border-[#6EE7B7]'
+    text: 'text-stone-900',
+    muted: 'text-stone-600',
+    border: 'border-stone-200',
+    accent: 'text-emerald-800',
+    accentBg: 'bg-emerald-900',
+    badgeWin: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+    badgeLose: 'bg-rose-100 text-rose-900 border-rose-200',
+    nodeActive: 'border-emerald-700 bg-emerald-50/70'
   },
   sepia: {
-    bg: 'bg-[#F4ECD8]',
-    surface: 'bg-[#FBF6EA]',
-    surfaceSubtle: 'bg-[#ECE2C8]',
-    border: 'border-[#D9CCA9]',
-    text: 'text-[#2C2519]',
-    textMuted: 'text-[#6B5E46]',
-    accent: 'text-[#2E5948]',
-    accentBg: 'bg-[#2E5948]',
-    accentSoft: 'bg-[#E2EAD8]',
-    accentBorder: 'border-[#B8C9AC]',
-    costText: 'text-[#8C3316]',
-    costBg: 'bg-[#F5E0D5]',
-    costBorder: 'border-[#DFB5A1]',
-    amberBg: 'bg-[#F5E9C9]',
-    amberBorder: 'border-[#D9C082]',
-    amberText: 'text-[#784A0E]',
-    pillActive: 'bg-[#2E5948] text-[#FBF6EA] border-[#2E5948]',
-    pillInactive: 'bg-[#FBF6EA] text-[#453A28] border-[#D1C39E] hover:border-[#2E5948]'
+    bg: 'bg-[#f4efe6]',
+    surface: 'bg-[#fbf7f0]',
+    text: 'text-[#3b3126]',
+    muted: 'text-[#6e5f4f]',
+    border: 'border-[#dfd5c5]',
+    accent: 'text-[#5b4636]',
+    accentBg: 'bg-[#5b4636]',
+    badgeWin: 'bg-[#dce7d5] text-[#2e4728] border-[#c2d4b8]',
+    badgeLose: 'bg-[#f0d8d5] text-[#6b2d26] border-[#dfb9b4]',
+    nodeActive: 'border-[#5b4636] bg-[#ede4d4]'
+  },
+  dark: {
+    bg: 'bg-slate-950',
+    surface: 'bg-slate-900',
+    text: 'text-slate-100',
+    muted: 'text-slate-400',
+    border: 'border-slate-800',
+    accent: 'text-emerald-400',
+    accentBg: 'bg-emerald-600',
+    badgeWin: 'bg-emerald-950/80 text-emerald-300 border-emerald-800',
+    badgeLose: 'bg-rose-950/80 text-rose-300 border-rose-800',
+    nodeActive: 'border-emerald-500 bg-slate-800/90'
   }
 };
 
-function StoryIcon({ type, className }) {
-  switch (type) {
-    case 'zap':
-      return <Zap className={className} />;
-    case 'globe':
-      return <Globe className={className} />;
-    case 'shield':
-      return <ShieldAlert className={className} />;
-    default:
-      return <BookOpen className={className} />;
-  }
-}
-
 export default function App() {
-  const [themeKey, setThemeKey] = useState('light');
-  const [activeStoryId, setActiveStoryId] = useState(STORIES[0].id);
-  const [mobileTab, setMobileTab] = useState('article'); // 'article' | 'map'
-  const [activeToggles, setActiveToggles] = useState({});
+  const [theme, setTheme] = useState('light');
+  const [storyId, setStoryId] = useState(STORIES[0].id);
+  const [mobileTab, setMobileTab] = useState('article');
   const [expandedNode, setExpandedNode] = useState(0);
   const [activeJargon, setActiveJargon] = useState(null);
-  const [quizChoice, setQuizChoice] = useState(null);
+  const [toggleState, setToggleState] = useState({});
+  const [quizAnswer, setQuizAnswer] = useState({});
   const [urlInput, setUrlInput] = useState('');
-  const [showUrlNotice, setShowUrlNotice] = useState(false);
+  const [urlNotice, setUrlNotice] = useState(false);
 
-  const t = THEMES[themeKey];
-  const story = STORIES.find((s) => s.id === activeStoryId) || STORIES[0];
+  const t = THEMES[theme];
+  const story = STORIES.find((s) => s.id === storyId) || STORIES[0];
+  const currentToggles = toggleState[story.id] || {};
+  const rippleNodes = story.rippleChain(currentToggles);
+  const stakeholders = story.stakeholders(currentToggles);
 
-  // Reset per-story interactive states when switching stories
-  useEffect(() => {
-    setActiveToggles({});
-    setExpandedNode(0);
-    setActiveJargon(null);
-    setQuizChoice(null);
-  }, [activeStoryId]);
-
-  const handleToggle = (toggleId) => {
-    setActiveToggles((prev) => ({
+  const handleToggle = (id) => {
+    setToggleState((prev) => ({
       ...prev,
-      [toggleId]: !prev[toggleId]
+      [story.id]: {
+        ...(prev[story.id] || {}),
+        [id]: !((prev[story.id] || {})[id])
+      }
     }));
   };
 
   const handleUrlSubmit = (e) => {
     e.preventDefault();
     if (!urlInput.trim()) return;
-    setShowUrlNotice(true);
+    setUrlNotice(true);
+    setTimeout(() => setUrlNotice(false), 5000);
   };
-
-  // Resolve ripple node with any active "What If?" toggle overrides
-  const getResolvedNode = (node) => {
-    let resolved = { ...node, modified: false };
-    Object.keys(activeToggles).forEach((toggleId) => {
-      if (activeToggles[toggleId] && node.overrides && node.overrides[toggleId]) {
-        resolved = {
-          ...resolved,
-          ...node.overrides[toggleId],
-          modified: true
-        };
-      }
-    });
-    return resolved;
-  };
-
-  // Resolve stakeholder status with any active "What If?" toggle overrides
-  const getResolvedStakeholder = (item) => {
-    let status = item.baseStatus;
-    let reason = item.baseReason;
-    let modified = false;
-    Object.keys(activeToggles).forEach((toggleId) => {
-      if (activeToggles[toggleId] && item.overrides && item.overrides[toggleId]) {
-        const ov = item.overrides[toggleId];
-        status = ov.status || status;
-        reason = ov.reason || reason;
-        modified = true;
-      }
-    });
-    return { ...item, status, reason, modified };
-  };
-
-  // Render article paragraphs with inline clickable jargon terms
-  const renderArticleParagraph = (text, pIdx) => {
-    const parts = text.split(/(\{\{.*?\}\})/g);
-    return (
-      <p key={pIdx} className="mb-5 text-[17px] leading-[1.8]" style={{ fontFamily: 'Georgia, Cambria, "Times New Roman", serif' }}>
-        {parts.map((part, idx) => {
-          const match = part.match(/^\{\{(.*?)\}\}$/);
-          if (!match) return <React.Fragment key={idx}>{part}</React.Fragment>;
-          const termKey = match[1];
-          const term = story.jargon[termKey];
-          if (!term) return null;
-          const isOpen = activeJargon === termKey;
-          return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setActiveJargon(isOpen ? null : termKey)}
-              className={`inline border-b-2 border-dotted font-medium transition-colors px-0.5 rounded-sm ${
-                isOpen ? `${t.accentBg} text-white border-transparent` : `${t.accent} border-current hover:opacity-80`
-              }`}
-              title="Click for plain-English definition"
-            >
-              {term.label}
-            </button>
-          );
-        })}
-      </p>
-    );
-  };
-
-  const anyToggleActive = Object.values(activeToggles).some(Boolean);
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${t.bg} ${t.text}`}>
-      {/* Top Navigation Bar */}
-      <header className={`sticky top-0 z-30 border-b ${t.border} ${t.surface} bg-opacity-95 backdrop-blur-sm`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          {/* Brand Mark */}
-          <div className="flex items-center gap-2.5">
-            <div className={`w-9 h-9 rounded-lg ${t.accentBg} text-white flex items-center justify-center shadow-sm`}>
-              <GitBranch className="w-5 h-5" />
+    <div className={`min-h-screen transition-colors duration-200 ${t.bg} ${t.text} font-sans`}>
+      {/* Top Bar */}
+      <header className={`sticky top-0 z-30 border-b ${t.border} ${t.surface}/95 backdrop-blur`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <div className={`w-8 h-8 rounded-lg ${t.accentBg} text-white flex items-center justify-center font-serif font-bold text-lg`}>
+                E
+              </div>
+              <div>
+                <h1 className="font-serif font-bold text-lg leading-none tracking-tight">EcoDomino</h1>
+                <p className={`text-[11px] ${t.muted}`}>Political economy of the environment</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight leading-none" style={{ fontFamily: 'Georgia, serif' }}>
-                EcoDomino
-              </h1>
-              <p className={`text-[11px] uppercase tracking-wider font-medium ${t.textMuted}`}>
-                Political Economy Lab
-              </p>
+
+            {/* Theme Switcher */}
+            <div className={`flex items-center rounded-lg border ${t.border} p-0.5`}>
+              {[
+                { id: 'light', icon: Sun, label: 'Light' },
+                { id: 'sepia', icon: BookOpen, label: 'Sepia' },
+                { id: 'dark', icon: Moon, label: 'Dark' }
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setTheme(m.id)}
+                  className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition ${
+                    theme === m.id ? `${t.accentBg} text-white` : t.muted
+                  }`}
+                  title={`${m.label} mode`}
+                >
+                  <m.icon className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{m.label}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* URL / Topic Input (Static Demo Mode) */}
-          <form onSubmit={handleUrlSubmit} className="hidden md:flex items-center flex-1 max-w-md mx-4">
-            <div className={`flex items-center w-full rounded-full border ${t.border} ${t.surfaceSubtle} px-3 py-1.5`}>
-              <Link2 className={`w-4 h-4 mr-2 shrink-0 ${t.textMuted}`} />
+          {/* URL Paste Demo Input */}
+          <form onSubmit={handleUrlSubmit} className="flex items-center gap-2 flex-1 max-w-md">
+            <div className={`flex items-center gap-2 flex-1 px-3 py-1.5 rounded-lg border ${t.border} ${t.bg}`}>
+              <Link2 className={`w-3.5 h-3.5 shrink-0 ${t.muted}`} />
               <input
-                type="text"
+                type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="Paste a climate or energy article URL..."
-                className="bg-transparent text-sm w-full focus:outline-none placeholder:opacity-70"
+                placeholder="Paste a climate/energy article URL..."
+                className="bg-transparent outline-none text-xs w-full placeholder:opacity-60"
               />
-              <button
-                type="submit"
-                className={`ml-2 text-xs font-semibold px-3 py-1 rounded-full ${t.accentBg} text-white hover:opacity-90 transition shrink-0`}
-              >
-                Analyze
-              </button>
             </div>
+            <button
+              type="submit"
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium ${t.accentBg} text-white hover:opacity-90 transition shrink-0`}
+            >
+              Analyze
+            </button>
           </form>
-
-          {/* Theme Switcher */}
-          <div className={`flex items-center p-1 rounded-full border ${t.border} ${t.surfaceSubtle}`}>
-            {[
-              { id: 'light', icon: Sun, label: 'Light' },
-              { id: 'sepia', icon: Coffee, label: 'Sepia' },
-              { id: 'dark', icon: Moon, label: 'Dark' }
-            ].map(({ id, icon: Icon, label }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setThemeKey(id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition ${
-                  themeKey === id ? `${t.surface} shadow-sm ${t.text}` : `${t.textMuted} hover:opacity-80`
-                }`}
-                aria-label={`Switch to ${label} mode`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{label}</span>
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* Story Selector Bar */}
-        <div className={`border-t ${t.border} ${t.surfaceSubtle}`}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <span className={`text-xs font-semibold uppercase tracking-wider mr-1 shrink-0 ${t.textMuted}`}>
-              Stories:
-            </span>
+        {urlNotice && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2">
+            <div className={`text-xs px-3 py-1.5 rounded-md border ${t.border} ${t.bg} flex items-center gap-2`}>
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              <span>Demo mode: this static site runs 100% free with zero backend. Pick one of the curated stories below to explore its live ripple map.</span>
+            </div>
+          </div>
+        )}
+
+        {/* Story Picker */}
+        <div className={`border-t ${t.border}`}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
             {STORIES.map((s) => {
-              const isActive = s.id === activeStoryId;
+              const Icon = s.icon;
+              const active = s.id === story.id;
               return (
                 <button
                   key={s.id}
-                  type="button"
-                  onClick={() => setActiveStoryId(s.id)}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${
-                    isActive ? t.pillActive : t.pillInactive
+                  onClick={() => {
+                    setStoryId(s.id);
+                    setExpandedNode(0);
+                    setActiveJargon(null);
+                  }}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition ${
+                    active
+                      ? `${t.accentBg} text-white border-transparent`
+                      : `${t.border} ${t.muted} hover:opacity-90`
                   }`}
                 >
-                  <StoryIcon type={s.icon} className="w-3.5 h-3.5" />
-                  <span>{s.shortTitle}</span>
+                  <Icon className="w-3.5 h-3.5" />
+                  {s.shortTitle}
                 </button>
               );
             })}
@@ -808,342 +540,234 @@ export default function App() {
         </div>
       </header>
 
-      {/* Helpful Offline Static Mode Notice for URL Paste */}
-      {showUrlNotice && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
-          <div className={`rounded-xl border ${t.amberBorder} ${t.amberBg} ${t.amberText} p-3.5 flex items-start justify-between gap-3 text-sm`}>
-            <div className="flex items-start gap-2.5">
-              <Info className="w-5 h-5 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Offline Static Demo Mode</p>
-                <p className="opacity-90 mt-0.5">
-                  EcoDomino runs 100% locally in your browser with zero backend or API keys, so it cannot fetch live web URLs directly. Explore the 3 interactive stories above to see how the causal ripple engine works!
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setShowUrlNotice(false);
-                setUrlInput('');
-              }}
-              className="p-1 rounded hover:bg-black/5"
-              aria-label="Close notice"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Mobile Tab Switcher */}
-      <div className="lg:hidden max-w-7xl mx-auto px-4 pt-4">
-        <div className={`grid grid-cols-2 p-1 rounded-xl border ${t.border} ${t.surfaceSubtle}`}>
+      {/* Mobile Tabs */}
+      <div className={`lg:hidden flex border-b ${t.border} ${t.surface}`}>
+        {['article', 'map'].map((tab) => (
           <button
-            type="button"
-            onClick={() => setMobileTab('article')}
-            className={`flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition ${
-              mobileTab === 'article' ? `${t.surface} shadow-sm ${t.text}` : t.textMuted
+            key={tab}
+            onClick={() => setMobileTab(tab)}
+            className={`flex-1 py-2.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition ${
+              mobileTab === tab
+                ? `border-emerald-700 ${t.accent}`
+                : `border-transparent ${t.muted}`
             }`}
           >
-            <BookOpen className="w-4 h-4" />
-            Article
+            {tab === 'article' ? 'Article & Quiz' : 'Ripple Map & Matrix'}
           </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab('map')}
-            className={`flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition ${
-              mobileTab === 'map' ? `${t.surface} shadow-sm ${t.text}` : t.textMuted
-            }`}
-          >
-            <GitBranch className="w-4 h-4" />
-            Ripple Map
-          </button>
-        </div>
+        ))}
       </div>
 
-      {/* Main Split-Screen Workspace */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT PANEL: Editorial Article + Jargon Decoder + Quiz */}
-          <article className={`lg:col-span-6 ${mobileTab === 'article' ? 'block' : 'hidden lg:block'}`}>
-            <div className={`rounded-2xl border ${t.border} ${t.surface} p-6 sm:p-8 shadow-sm`}>
-              <div className="flex items-center gap-2 mb-3">
-                <span className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full ${t.accentSoft} ${t.accent}`}>
-                  <StoryIcon type={story.icon} className="w-3.5 h-3.5" />
-                  {story.category}
-                </span>
-                <span className={`text-xs ${t.textMuted}`}>• {story.readTime}</span>
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl font-bold leading-tight mb-3" style={{ fontFamily: 'Georgia, Cambria, "Times New Roman", serif' }}>
-                {story.title}
-              </h2>
-              <p className={`text-base sm:text-lg leading-relaxed mb-6 ${t.textMuted}`} style={{ fontFamily: 'Georgia, serif' }}>
-                {story.subtitle}
-              </p>
-
-              {/* Inline Jargon Popover Card */}
-              {activeJargon && story.jargon[activeJargon] && (
-                <div className={`mb-6 rounded-xl border ${t.accentBorder} ${t.accentSoft} p-4 text-sm transition-all`}>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className={`text-xs font-bold uppercase tracking-wider ${t.accent} mb-1`}>
-                        Plain-English Decoder
-                      </p>
-                      <p className="font-bold capitalize mb-1">{story.jargon[activeJargon].label}</p>
-                      <p className="leading-relaxed opacity-90">{story.jargon[activeJargon].def}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveJargon(null)}
-                      className="p-1 rounded hover:bg-black/10"
-                      aria-label="Close definition"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className={`border-t ${t.border} pt-6`}>
-                {story.article.map((paragraph, idx) => renderArticleParagraph(paragraph, idx))}
-              </div>
-
-              <p className={`text-xs mt-2 flex items-center gap-1.5 ${t.textMuted}`}>
-                <HelpCircle className="w-3.5 h-3.5" />
-                Tip: Click any dotted-underlined term in the article for a plain-English definition.
-              </p>
-
-              {/* Predict the Next Domino Quiz */}
-              <div className={`mt-8 rounded-xl border ${t.border} ${t.surfaceSubtle} p-5`}>
-                <div className="flex items-center gap-2 mb-2">
-                  <Sparkles className={`w-4 h-4 ${t.accent}`} />
-                  <h3 className="text-sm font-bold uppercase tracking-wider">Predict the Next Domino</h3>
-                </div>
-                <p className="text-sm font-medium mb-4 leading-relaxed">{story.quiz.question}</p>
-
-                <div className="space-y-2.5">
-                  {story.quiz.options.map((opt, idx) => {
-                    const selected = quizChoice === idx;
-                    const isCorrect = idx === story.quiz.correctIndex;
-                    let btnStyle = `${t.surface} ${t.border} hover:opacity-90`;
-                    if (quizChoice !== null) {
-                      if (isCorrect) btnStyle = `${t.accentSoft} ${t.accentBorder} ${t.accent}`;
-                      else if (selected && !isCorrect) btnStyle = `${t.costBg} ${t.costBorder} ${t.costText}`;
-                    }
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setQuizChoice(idx)}
-                        className={`w-full text-left px-4 py-3 rounded-lg border text-sm font-medium transition flex items-start gap-2.5 ${btnStyle}`}
-                      >
-                        <span className="shrink-0 mt-0.5">
-                          {quizChoice !== null && isCorrect ? (
-                            <CheckCircle2 className="w-4 h-4" />
-                          ) : quizChoice !== null && selected ? (
-                            <AlertCircle className="w-4 h-4" />
-                          ) : (
-                            <span className="w-4 h-4 inline-flex items-center justify-center rounded-full border border-current text-[10px]">
-                              {String.fromCharCode(65 + idx)}
-                            </span>
-                          )}
-                        </span>
-                        <span>{opt}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {quizChoice !== null && (
-                  <div className={`mt-4 p-3.5 rounded-lg text-sm leading-relaxed border ${t.border} ${t.surface}`}>
-                    <span className="font-bold">
-                      {quizChoice === story.quiz.correctIndex ? 'Spot on. ' : 'Not quite. '}
-                    </span>
-                    {story.quiz.explanation}
-                  </div>
-                )}
-              </div>
+      {/* Main Split-Screen Layout */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN: Article & Quiz */}
+        <section className={`lg:col-span-6 space-y-6 ${mobileTab === 'article' ? 'block' : 'hidden lg:block'}`}>
+          <article className={`rounded-2xl border ${t.border} ${t.surface} p-6 sm:p-8 shadow-sm`}>
+            <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
+              <span className={`font-semibold uppercase tracking-wider ${t.accent}`}>{story.category}</span>
+              <span className={t.muted}>•</span>
+              <span className={t.muted}>{story.readTime}</span>
+              <span className={t.muted}>•</span>
+              <span className={t.muted}>{story.source}</span>
             </div>
+
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold leading-tight mb-5">
+              {story.title}
+            </h2>
+
+            <div className="font-serif text-base sm:text-[17px] leading-relaxed space-y-4">
+              {story.article.map((para, idx) => (
+                <p key={idx}>
+                  {para.text}
+                  {para.jargon && (
+                    <span className="relative inline-block">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveJargon(activeJargon === para.jargon.term ? null : para.jargon.term)
+                        }
+                        className={`underline decoration-dotted underline-offset-4 font-semibold ${t.accent} hover:opacity-80`}
+                      >
+                        {para.jargon.term}
+                      </button>
+                      {activeJargon === para.jargon.term && (
+                        <span
+                          className={`absolute z-20 left-0 top-7 w-72 p-3 rounded-xl border ${t.border} ${t.surface} shadow-xl text-left font-sans text-xs leading-normal ${t.text}`}
+                        >
+                          <span className="block font-bold mb-1">{para.jargon.term}</span>
+                          <span className={t.muted}>{para.jargon.definition}</span>
+                        </span>
+                      )}
+                    </span>
+                  )}
+                  {para.after}
+                </p>
+              ))}
+            </div>
+            <p className={`mt-5 text-[11px] font-sans ${t.muted}`}>
+              Tip: Click any <span className={`underline decoration-dotted ${t.accent}`}>dotted-underlined term</span> to decode the jargon.
+            </p>
           </article>
 
-          {/* RIGHT PANEL: "What If?" Toggles + Ripple Effect Chain + Who Wins, Who Pays */}
-          <aside className={`lg:col-span-6 space-y-6 lg:sticky lg:top-32 ${mobileTab === 'map' ? 'block' : 'hidden lg:block'}`}>
-            {/* Interactive "What If?" Toggles */}
-            <section className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className={`w-4 h-4 ${t.accent}`} />
-                  <h3 className="text-sm font-bold uppercase tracking-wider">What If? Scenario Toggles</h3>
-                </div>
-                {anyToggleActive && (
-                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${t.amberBg} ${t.amberText} border ${t.amberBorder}`}>
-                    Modified by Scenario
-                  </span>
-                )}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {story.whatIfToggles.map((tog) => {
-                  const isOn = !!activeToggles[tog.id];
-                  return (
-                    <button
-                      key={tog.id}
-                      type="button"
-                      onClick={() => handleToggle(tog.id)}
-                      className={`text-left p-3.5 rounded-xl border transition-all flex flex-col justify-between ${
-                        isOn ? `${t.accentSoft} ${t.accentBorder}` : `${t.surfaceSubtle} ${t.border} hover:opacity-90`
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <span className={`text-[10px] font-bold uppercase tracking-wider ${isOn ? t.accent : t.textMuted}`}>
-                          {tog.badge}
-                        </span>
-                        <span
-                          className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center ${
-                            isOn ? `${t.accentBg} justify-end` : 'bg-gray-400/50 justify-start'
-                          }`}
-                        >
-                          <span className="w-3.5 h-3.5 rounded-full bg-white shadow-sm block" />
-                        </span>
-                      </div>
-                      <p className="text-sm font-bold leading-snug mb-1">{tog.label}</p>
-                      <p className={`text-xs leading-snug ${t.textMuted}`}>{tog.description}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Interactive Ripple Effect Chain */}
-            <section className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <GitBranch className={`w-4 h-4 ${t.accent}`} />
-                  <h3 className="text-sm font-bold uppercase tracking-wider">Interactive Ripple Effect Chain</h3>
-                </div>
-                <span className={`text-xs ${t.textMuted}`}>Click any domino</span>
-              </div>
-
-              <div className="space-y-2">
-                {story.rippleChain.map((rawNode, idx) => {
-                  const node = getResolvedNode(rawNode);
-                  const isOpen = expandedNode === idx;
-                  return (
-                    <React.Fragment key={idx}>
-                      <div
-                        className={`rounded-xl border transition-all overflow-hidden ${
-                          isOpen ? `${t.accentBorder} ${t.surfaceSubtle}` : `${t.border} ${t.surface} hover:opacity-95`
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setExpandedNode(isOpen ? -1 : idx)}
-                          className="w-full text-left p-4 flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${t.accentSoft} ${t.accent}`}>
-                                {node.step}
-                              </span>
-                              {node.modified && (
-                                <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${t.amberBg} ${t.amberText}`}>
-                                  Updated
-                                </span>
-                              )}
-                            </div>
-                            <h4 className="font-bold text-sm sm:text-base">{node.title}</h4>
-                            <p className={`text-xs sm:text-sm mt-0.5 ${t.textMuted}`}>{node.summary}</p>
-                          </div>
-                          {isOpen ? (
-                            <ChevronDown className={`w-4 h-4 shrink-0 ${t.textMuted}`} />
-                          ) : (
-                            <ChevronRight className={`w-4 h-4 shrink-0 ${t.textMuted}`} />
-                          )}
-                        </button>
-
-                        {isOpen && (
-                          <div className={`px-4 pb-4 pt-2 border-t ${t.border} text-xs sm:text-sm space-y-2.5`}>
-                            <div>
-                              <span className="font-bold">Why this link happens: </span>
-                              <span className={t.textMuted}>{node.why}</span>
-                            </div>
-                            <div>
-                              <span className="font-bold">Real-world example: </span>
-                              <span className={t.textMuted}>{node.example}</span>
-                            </div>
-                            <div className={`p-2.5 rounded-lg border ${t.border} ${t.surface}`}>
-                              <span className={`font-bold ${t.accent}`}>What could break this chain: </span>
-                              <span className={t.textMuted}>{node.breaker}</span>
-                            </div>
-                          </div>
+          {/* Quiz Card */}
+          <div className={`rounded-2xl border ${t.border} ${t.surface} p-6 shadow-sm`}>
+            <div className="flex items-center gap-2 mb-3">
+              <HelpCircle className={`w-4 h-4 ${t.accent}`} />
+              <h3 className="text-xs font-bold uppercase tracking-wider">Predict the Next Domino</h3>
+            </div>
+            <p className="font-serif font-semibold text-base mb-4">{story.quiz.question}</p>
+            <div className="space-y-2.5">
+              {story.quiz.options.map((opt, idx) => {
+                const selected = quizAnswer[story.id] === idx;
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => setQuizAnswer((prev) => ({ ...prev, [story.id]: idx }))}
+                    className={`w-full text-left p-3 rounded-xl border text-sm transition ${
+                      selected
+                        ? opt.correct
+                          ? t.badgeWin
+                          : t.badgeLose
+                        : `${t.border} hover:opacity-90`
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      {selected ? (
+                        opt.correct ? (
+                          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                        ) : (
+                          <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        )
+                      ) : (
+                        <ArrowRight className={`w-4 h-4 shrink-0 mt-0.5 ${t.muted}`} />
+                      )}
+                      <div>
+                        <span className="font-medium">{opt.text}</span>
+                        {selected && (
+                          <p className="mt-1.5 text-xs opacity-90">{opt.feedback}</p>
                         )}
                       </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
-                      {idx < story.rippleChain.length - 1 && (
-                        <div className="flex justify-center">
-                          <ArrowDown className={`w-4 h-4 ${t.textMuted} opacity-60`} />
+        {/* RIGHT COLUMN: Interactive Ripple Map, Toggles & Matrix */}
+        <section className={`lg:col-span-6 space-y-6 ${mobileTab === 'map' ? 'block' : 'hidden lg:block'}`}>
+          {/* What If Toggles */}
+          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
+            <div className="flex items-center gap-2 mb-3">
+              <Sliders className={`w-4 h-4 ${t.accent}`} />
+              <h3 className="text-xs font-bold uppercase tracking-wider">What If? Scenario Toggles</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {story.toggles.map((tg) => {
+                const active = !!currentToggles[tg.id];
+                return (
+                  <button
+                    key={tg.id}
+                    onClick={() => handleToggle(tg.id)}
+                    className={`text-left p-3 rounded-xl border transition ${
+                      active ? t.nodeActive : t.border
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-bold">{tg.label}</span>
+                      <span
+                        className={`w-8 h-4 rounded-full flex items-center px-0.5 transition ${
+                          active ? t.accentBg : 'bg-stone-300'
+                        }`}
+                      >
+                        <span
+                          className={`w-3 h-3 rounded-full bg-white transition-transform ${
+                            active ? 'translate-x-4' : 'translate-x-0'
+                          }`}
+                        />
+                      </span>
+                    </div>
+                    <p className={`text-[11px] leading-snug ${t.muted}`}>{tg.description}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Interactive Ripple Effect Chain */}
+          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider">Interactive Ripple Chain</h3>
+              <span className={`text-[11px] ${t.muted}`}>Click any domino to expand</span>
+            </div>
+            <div className="space-y-2.5">
+              {rippleNodes.map((node, idx) => {
+                const isOpen = expandedNode === idx;
+                return (
+                  <div key={idx} className="relative">
+                    <button
+                      onClick={() => setExpandedNode(isOpen ? -1 : idx)}
+                      className={`w-full text-left p-3.5 rounded-xl border transition ${
+                        isOpen ? t.nodeActive : `${t.border} hover:opacity-90`
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <span className={`text-[10px] font-bold uppercase tracking-wider ${t.accent}`}>
+                            {node.order}
+                          </span>
+                          <h4 className="font-semibold text-sm">{node.title}</h4>
+                        </div>
+                        {isOpen ? (
+                          <ChevronUp className={`w-4 h-4 shrink-0 ${t.muted}`} />
+                        ) : (
+                          <ChevronDown className={`w-4 h-4 shrink-0 ${t.muted}`} />
+                        )}
+                      </div>
+                      {isOpen && (
+                        <div className={`mt-2.5 pt-2.5 border-t ${t.border} space-y-2 text-xs leading-relaxed`}>
+                          <p>{node.detail}</p>
+                          <div className={`flex items-start gap-1.5 ${t.muted}`}>
+                            <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span>
+                              <strong className={t.text}>What could stop it:</strong> {node.blocker}
+                            </span>
+                          </div>
                         </div>
                       )}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </section>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-            {/* Who Wins, Who Pays Matrix */}
-            <section className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
-              <h3 className="text-sm font-bold uppercase tracking-wider mb-4">Who Wins, Who Pays</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                {story.stakeholders.map((rawItem, idx) => {
-                  const item = getResolvedStakeholder(rawItem);
-                  let badgeClass = `${t.surfaceSubtle} ${t.border} ${t.textMuted}`;
-                  let label = 'Mixed';
-                  let Icon = Minus;
-
-                  if (item.status === 'win') {
-                    badgeClass = `${t.accentSoft} ${t.accentBorder} ${t.accent}`;
-                    label = 'Benefits';
-                    Icon = TrendingUp;
-                  } else if (item.status === 'pay') {
-                    badgeClass = `${t.costBg} ${t.costBorder} ${t.costText}`;
-                    label = 'Pays Cost';
-                    Icon = TrendingDown;
-                  }
-
-                  return (
-                    <div key={idx} className={`rounded-xl border ${t.border} ${t.surfaceSubtle} p-3.5`}>
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div>
-                          <p className="font-bold text-sm leading-tight">{item.name}</p>
-                          <p className={`text-[11px] ${t.textMuted}`}>{item.role}</p>
-                        </div>
-                        <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${badgeClass}`}>
-                          <Icon className="w-3 h-3" />
-                          {label}
-                        </span>
-                      </div>
-                      <p className={`text-xs leading-relaxed ${t.textMuted}`}>{item.reason}</p>
-                      {item.modified && (
-                        <p className={`text-[10px] font-semibold mt-1.5 ${t.amberText}`}>
-                          • Shifted by active scenario
-                        </p>
+          {/* Who Wins, Who Pays Matrix */}
+          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
+            <h3 className="text-xs font-bold uppercase tracking-wider mb-3">Who Wins, Who Pays</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {stakeholders.map((st, idx) => {
+                const isWin = st.status === 'win';
+                return (
+                  <div
+                    key={idx}
+                    className={`p-3 rounded-xl border text-xs ${isWin ? t.badgeWin : t.badgeLose}`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="font-bold">{st.group}</span>
+                      {isWin ? (
+                        <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <TrendingDown className="w-3.5 h-3.5 shrink-0" />
                       )}
                     </div>
-                  );
-                })}
-              </div>
-
-              {/* Quiet Financial Incentive Callout */}
-              <div className={`rounded-xl border ${t.amberBorder} ${t.amberBg} p-4`}>
-                <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${t.amberText}`}>
-                  The Quiet Financial Incentive
-                </p>
-                <p className={`text-sm leading-relaxed ${t.amberText}`}>{story.quietIncentive}</p>
-              </div>
-            </section>
-          </aside>
-        </div>
+                    <p className="opacity-90 leading-snug">{st.role}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
