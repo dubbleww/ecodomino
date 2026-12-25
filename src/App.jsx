@@ -373,6 +373,124 @@ const STORIES = [
         }
       ]
     }
+  },
+  {
+    id: 'eco-activism',
+    title: 'Eco-Activism, Litigation & The Cost of Delay',
+    shortTitle: 'Eco-Activism',
+    category: 'Law, Protest & Power',
+    readTime: '3 min read',
+    icon: ShieldAlert,
+    source: 'EcoDomino Curated Brief',
+    toggles: [
+      {
+        id: 'strictCrackdowns',
+        label: 'Harsher Protest & Permitting Penalties',
+        description: 'States raise criminal penalties for disruptions and limit public-comment delays on energy projects.'
+      },
+      {
+        id: 'climateCourts',
+        label: 'Binding Climate Litigation Waves',
+        description: 'Courts force faster disclosure of transition risks and pause high-emission permits.'
+      }
+    ],
+    article: [
+      {
+        text: 'Environmental movements rarely move markets by persuasion alone; they shift risk premiums. Youth lawsuits, shareholder resolutions, pipeline blockades, and local zoning fights all target the same chokepoints: insurance, credit, and ',
+        jargon: {
+          term: 'social license to operate',
+          definition: 'The ongoing acceptance a company needs from local communities, regulators, and voters to keep a project running without costly delays or boycotts.'
+        },
+        after: '.'
+      },
+      {
+        text: 'When activists turn a routine permit into a three-year legal battle, financing math changes. Higher interest carry and uncertain timelines can push marginal projects into ',
+        jargon: {
+          term: 'strategic litigation',
+          definition: 'Lawsuits filed not just to win damages, but to set legal precedents, force public discovery, or slow down contested infrastructure.'
+        },
+        after: '—sometimes blocking fossil pipelines, and sometimes stalling wind farms, mines, and transmission lines too.'
+      },
+      {
+        text: 'The political-economy twist is asymmetric: well-capitalized incumbents can often absorb legal fees and wait out protests, whereas smaller developers and frontline communities face steeper hurdles—sparking backlash laws that reshape who gets to protest and who gets heard.'
+      }
+    ],
+    rippleChain: (toggles) => [
+      {
+        order: 'Trigger',
+        title: toggles.climateCourts ? 'Climate Lawsuits & Permit Injunctions' : 'Sustained Eco-Activism & Blockades',
+        detail: toggles.climateCourts
+          ? 'Courts freeze or scrutinize energy and land permits over emissions disclosures and cumulative impacts.'
+          : 'Campaigns target banks, insurers, and permitting boards to raise the reputational and schedule risk of projects.',
+        blocker: 'Clearer statutory timelines, early community benefit agreements, or negotiated settlements.'
+      },
+      {
+        order: '1st-Order',
+        title: toggles.strictCrackdowns ? 'Chilled Dissent & Faster Dockets' : 'Schedule Slippage & Legal Costs',
+        detail: toggles.strictCrackdowns
+          ? 'Steeper penalties deter street disruptions, shifting pressure toward investor campaigns and ballot measures.'
+          : 'Appeals, injunctions, and compliance reviews stretch build times and inflate legal budgets.',
+        blocker: 'Transparent environmental impact standards that survive court review on the first pass.'
+      },
+      {
+        order: '2nd-Order',
+        title: 'Repriced Risk & Capital Flight',
+        detail: 'Lenders demand higher yields or exit contested sectors, altering which energy and mining assets get built.',
+        blocker: 'Public backstops, sovereign guarantees, or standardized transition-finance rules.'
+      },
+      {
+        order: '3rd-Order',
+        title: 'Uneven Transition & Political Backlash',
+        detail: 'Delays can lock in legacy generation longer than intended or fuel polarization over costs, jobs, and civil liberties.',
+        blocker: 'Broad coalitions pairing emissions rules with visible local air-quality, grid, and wage gains.'
+      }
+    ],
+    stakeholders: (toggles) => [
+      {
+        group: 'Specialized Climate Litigators',
+        status: 'win',
+        role: 'Gain leverage through discovery, injunctions, and precedent—especially when courts enforce disclosure rules.'
+      },
+      {
+        group: 'Incumbent Balance-Sheet Giants',
+        status: toggles.strictCrackdowns ? 'win' : 'lose',
+        role: toggles.strictCrackdowns
+          ? 'Benefit from fewer site disruptions and faster approvals once legal hurdles clear.'
+          : 'Face higher carrying costs when multi-year disputes stall flagship expansions.'
+      },
+      {
+        group: 'Small Clean-Tech & Grid Builders',
+        status: 'lose',
+        role: 'Often lack legal reserves to survive protracted siting fights and permitting delays.'
+      },
+      {
+        group: 'Frontline & Protest Communities',
+        status: toggles.strictCrackdowns ? 'lose' : 'win',
+        role: toggles.strictCrackdowns
+          ? 'Face higher legal exposure and narrower avenues for direct mobilization.'
+          : 'Win stronger bargaining power to demand pollution caps and community agreements.'
+      }
+    ],
+    quiz: {
+      question: '12 months after courts begin pausing both fossil pipelines and major transmission lines over permitting challenges, what is the most likely ripple effect?',
+      options: [
+        {
+          text: 'Project timelines lengthen across the board, raising financing costs and complicating both reliability and emissions goals.',
+          correct: true,
+          feedback: 'Right—permitting friction is technology-agnostic in court, so slowing wires and storage can keep older plants running even when campaigners target fossils.'
+        },
+        {
+          text: 'Legal fees disappear because companies stop applying for permits.',
+          correct: false,
+          feedback: 'Companies usually adapt their permitting strategy and legal spending rather than abandoning the market entirely.'
+        },
+        {
+          text: 'Local zoning boards lose all say over land use.',
+          correct: false,
+          feedback: 'Local land-use authority typically remains central unless preempted by specific state or federal statutes.'
+        }
+      ]
+    }
   }
 ];
 
@@ -433,7 +551,6 @@ export default function App() {
   const [urlInput, setUrlInput] = useState('');
   const [urlNotice, setUrlNotice] = useState(false);
 
-  // Interactive upgrades state
   const [isPlaying, setIsPlaying] = useState(false);
   const [flippedGroups, setFlippedGroups] = useState({});
   const [progress, setProgress] = useState(() => {
@@ -457,7 +574,6 @@ export default function App() {
     }
   }, [progress]);
 
-  // Cleanup autoplay timer on story switch or unmount
   useEffect(() => {
     return () => {
       if (playTimerRef.current) clearInterval(playTimerRef.current);
@@ -478,7 +594,6 @@ export default function App() {
     };
     const nextStakeholders = story.stakeholders(nextToggles);
 
-    // Detect which stakeholder cards flipped status
     const newlyFlipped = {};
     nextStakeholders.forEach((st, idx) => {
       if (prevStakeholders[idx] && prevStakeholders[idx].status !== st.status) {
@@ -577,7 +692,6 @@ export default function App() {
 
   return (
     <div className={`min-h-screen transition-colors duration-200 ${t.bg} ${t.text} font-sans`}>
-      {/* Top Bar */}
       <header className={`sticky top-0 z-30 border-b ${t.border} ${t.surface}/95 backdrop-blur`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex items-center justify-between gap-4">
@@ -592,7 +706,6 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2">
-              {/* Score / Rank Pill */}
               <div
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${t.border} ${t.bg} text-[11px] font-semibold`}
                 title="Earn points by decoding jargon (+10), playing ripple chains (+15), and passing quizzes (+50)"
@@ -602,7 +715,6 @@ export default function App() {
                 <span className={`hidden sm:inline ${t.muted}`}>• {getRank(progress.score)}</span>
               </div>
 
-              {/* Theme Switcher */}
               <div className={`flex items-center rounded-lg border ${t.border} p-0.5`}>
                 {[
                   { id: 'light', icon: Sun, label: 'Light' },
@@ -625,7 +737,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* URL Paste Demo Input */}
           <form onSubmit={handleUrlSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className={`flex items-center gap-2 flex-1 px-3 py-1.5 rounded-lg border ${t.border} ${t.bg}`}>
               <Link2 className={`w-3.5 h-3.5 shrink-0 ${t.muted}`} />
@@ -655,7 +766,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Story Picker */}
         <div className={`border-t ${t.border}`}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
             {STORIES.map((s) => {
@@ -690,7 +800,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile Tabs */}
       <div className={`lg:hidden flex border-b ${t.border} ${t.surface}`}>
         {['article', 'map'].map((tab) => (
           <button
@@ -707,9 +816,7 @@ export default function App() {
         ))}
       </div>
 
-      {/* Main Split-Screen Layout */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Article & Quiz */}
         <section className={`lg:col-span-6 space-y-6 ${mobileTab === 'article' ? 'block' : 'hidden lg:block'}`}>
           <article className={`rounded-2xl border ${t.border} ${t.surface} p-6 sm:p-8 shadow-sm`}>
             <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
@@ -759,7 +866,6 @@ export default function App() {
             </p>
           </article>
 
-          {/* Quiz Card */}
           <div className={`rounded-2xl border ${t.border} ${t.surface} p-6 shadow-sm`}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -808,149 +914,3 @@ export default function App() {
               })}
             </div>
           </div>
-        </section>
-
-        {/* RIGHT COLUMN: Interactive Ripple Map, Toggles & Matrix */}
-        <section className={`lg:col-span-6 space-y-6 ${mobileTab === 'map' ? 'block' : 'hidden lg:block'}`}>
-          {/* What If Toggles */}
-          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <Sliders className={`w-4 h-4 ${t.accent}`} />
-                <h3 className="text-xs font-bold uppercase tracking-wider">What If? Scenario Toggles</h3>
-              </div>
-              <button
-                onClick={handleResetScenario}
-                className={`flex items-center gap-1 text-[11px] font-medium ${t.muted} hover:opacity-80`}
-              >
-                <RotateCcw className="w-3 h-3" />
-                Reset
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {story.toggles.map((tg) => {
-                const active = !!currentToggles[tg.id];
-                return (
-                  <button
-                    key={tg.id}
-                    onClick={() => handleToggle(tg.id)}
-                    className={`text-left p-3 rounded-xl border transition ${
-                      active ? t.nodeActive : t.border
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold">{tg.label}</span>
-                      <span
-                        className={`w-8 h-4 rounded-full flex items-center px-0.5 transition shrink-0 ${
-                          active ? t.accentBg : 'bg-stone-300'
-                        }`}
-                      >
-                        <span
-                          className={`w-3 h-3 rounded-full bg-white transition-transform ${
-                            active ? 'translate-x-4' : 'translate-x-0'
-                          }`}
-                        />
-                      </span>
-                    </div>
-                    <p className={`text-[11px] leading-snug ${t.muted}`}>{tg.description}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Interactive Ripple Effect Chain */}
-          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider">Interactive Ripple Chain</h3>
-                <span className={`text-[11px] ${t.muted}`}>Click any domino or auto-play the chain</span>
-              </div>
-              <button
-                onClick={handlePlayChain}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${t.accentBg} text-white hover:opacity-90 transition`}
-              >
-                <Play className={`w-3 h-3 ${isPlaying ? 'animate-pulse' : ''}`} />
-                {isPlaying ? 'Playing...' : 'Play Chain'}
-              </button>
-            </div>
-            <div className="space-y-2.5">
-              {rippleNodes.map((node, idx) => {
-                const isOpen = expandedNode === idx;
-                return (
-                  <div key={idx} className="relative">
-                    <button
-                      onClick={() => setExpandedNode(isOpen ? -1 : idx)}
-                      className={`w-full text-left p-3.5 rounded-xl border transition-all duration-300 ${
-                        isOpen ? `${t.nodeActive} scale-[1.01]` : `${t.border} hover:opacity-90`
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <span className={`text-[10px] font-bold uppercase tracking-wider ${t.accent}`}>
-                            {node.order}
-                          </span>
-                          <h4 className="font-semibold text-sm">{node.title}</h4>
-                        </div>
-                        {isOpen ? (
-                          <ChevronUp className={`w-4 h-4 shrink-0 ${t.muted}`} />
-                        ) : (
-                          <ChevronDown className={`w-4 h-4 shrink-0 ${t.muted}`} />
-                        )}
-                      </div>
-                      {isOpen && (
-                        <div className={`mt-2.5 pt-2.5 border-t ${t.border} space-y-2 text-xs leading-relaxed`}>
-                          <p>{node.detail}</p>
-                          <div className={`flex items-start gap-1.5 ${t.muted}`}>
-                            <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                            <span>
-                              <strong className={t.text}>What could stop it:</strong> {node.blocker}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Who Wins, Who Pays Matrix */}
-          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
-            <h3 className="text-xs font-bold uppercase tracking-wider mb-3">Who Wins, Who Pays</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {stakeholders.map((st, idx) => {
-                const isWin = st.status === 'win';
-                const flipLabel = flippedGroups[st.group];
-                return (
-                  <div
-                    key={idx}
-                    className={`p-3 rounded-xl border text-xs transition-all duration-300 ${
-                      isWin ? t.badgeWin : t.badgeLose
-                    } ${flipLabel ? 'ring-2 ring-amber-400 scale-[1.02]' : ''}`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-bold">{st.group}</span>
-                      {flipLabel ? (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[9px] font-bold">
-                          <Sparkles className="w-2.5 h-2.5" />
-                          {flipLabel}
-                        </span>
-                      ) : isWin ? (
-                        <TrendingUp className="w-3.5 h-3.5 shrink-0" />
-                      ) : (
-                        <TrendingDown className="w-3.5 h-3.5 shrink-0" />
-                      )}
-                    </div>
-                    <p className="opacity-90 leading-snug">{st.role}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  );
-}
