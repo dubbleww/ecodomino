@@ -541,7 +541,7 @@ function getRank(score) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
   const [storyId, setStoryId] = useState(STORIES[0].id);
   const [mobileTab, setMobileTab] = useState('article');
   const [expandedNode, setExpandedNode] = useState(0);
@@ -914,3 +914,111 @@ export default function App() {
               })}
             </div>
           </div>
+        </section>
+
+        <section className={`lg:col-span-6 space-y-6 ${mobileTab === 'map' ? 'block' : 'hidden lg:block'}`}>
+          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Sliders className={`w-4 h-4 ${t.accent}`} />
+                <h3 className="text-xs font-bold uppercase tracking-wider">What If? Scenario Toggles</h3>
+              </div>
+              <button
+                onClick={handleResetScenario}
+                className={`flex items-center gap-1 text-[11px] font-medium ${t.muted} hover:opacity-80`}
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {story.toggles.map((tg) => {
+                const active = !!currentToggles[tg.id];
+                return (
+                  <button
+                    key={tg.id}
+                    onClick={() => handleToggle(tg.id)}
+                    className={`text-left p-3 rounded-xl border transition ${
+                      active ? t.nodeActive : t.border
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-bold">{tg.label}</span>
+                      <span
+                        className={`w-8 h-4 rounded-full flex items-center px-0.5 transition shrink-0 ${
+                          active ? t.accentBg : 'bg-stone-300'
+                        }`}
+                      >
+                        <span
+                          className={`w-3 h-3 rounded-full bg-white transition-transform ${
+                            active ? 'translate-x-4' : 'translate-x-0'
+                          }`}
+                        />
+                      </span>
+                    </div>
+                    <p className={`text-[11px] leading-snug ${t.muted}`}>{tg.description}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Interactive Ripple Chain</h3>
+                <span className={`text-[11px] ${t.muted}`}>Click any domino or auto-play the chain</span>
+              </div>
+              <button
+                onClick={handlePlayChain}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${t.accentBg} text-white hover:opacity-90 transition`}
+              >
+                <Play className={`w-3 h-3 ${isPlaying ? 'animate-pulse' : ''}`} />
+                {isPlaying ? 'Playing...' : 'Play Chain'}
+              </button>
+            </div>
+            <div className="space-y-2.5">
+              {rippleNodes.map((node, idx) => {
+                const isOpen = expandedNode === idx;
+                return (
+                  <div key={idx} className="relative">
+                    <button
+                      onClick={() => setExpandedNode(isOpen ? -1 : idx)}
+                      className={`w-full text-left p-3.5 rounded-xl border transition-all duration-300 ${
+                        isOpen ? `${t.nodeActive} scale-[1.01]` : `${t.border} hover:opacity-90`
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <span className={`text-[10px] font-bold uppercase tracking-wider ${t.accent}`}>
+                            {node.order}
+                          </span>
+                          <h4 className="font-semibold text-sm">{node.title}</h4>
+                        </div>
+                        {isOpen ? (
+                          <ChevronUp className={`w-4 h-4 shrink-0 ${t.muted}`} />
+                        ) : (
+                          <ChevronDown className={`w-4 h-4 shrink-0 ${t.muted}`} />
+                        )}
+                      </div>
+                      {isOpen && (
+                        <div className={`mt-2.5 pt-2.5 border-t ${t.border} space-y-2 text-xs leading-relaxed`}>
+                          <p>{node.detail}</p>
+                          <div className={`flex items-start gap-1.5 ${t.muted}`}>
+                            <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span>
+                              <strong className={t.text}>What could stop it:</strong> {node.blocker}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={`rounded-2xl border ${t.border} ${t.surface} p-5 shadow-sm`}>
+            <h3 className="text-xs font-bold uppercase tracking-wider mb-3">Who Wins, Who Pays</h3>
+            <div className="grid grid-
